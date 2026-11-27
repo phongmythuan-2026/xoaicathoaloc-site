@@ -1,0 +1,49 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "xoaicathoaloc-site",
+	"main": "src/worker.js",
+	"compatibility_date": "2026-11-26",
+	"workers_dev": true,
+	"routes": [
+		{
+			"pattern": "xoaicathoaloc.vn/*",
+			"zone_name": "xoaicathoaloc.vn"
+		}
+	],
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*",
+			"/media/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "xoaicathoaloc-db",
+			"database_id": "afdcbbdf-294b-4bbb-a2fc-9191ad6684a8"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "xoaicathoaloc-media"
+		}
+	],
+	"ai": {
+		"binding": "AI"
+	},
+	"triggers": {
+		"crons": [
+			"30 23 * * *",
+			"30 4 * * *",
+			"30 10 * * *"
+		]
+	},
+	"vars": {
+		"AI_MODEL": "@cf/meta/llama-3.2-3b-instruct",
+		"SITE_ORIGIN": "https://xoaicathoaloc.vn"
+	}
+}

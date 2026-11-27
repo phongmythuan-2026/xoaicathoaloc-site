@@ -27,7 +27,7 @@
       text-rendering: optimizeLegibility;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; min-width: 320px; background: var(--paper); }
+    body { margin: 0; min-width: 320px; background: var(--paper); font-size: 16px; line-height: 1.5; }
     button, input, select, textarea { font: inherit; }
     button { cursor: pointer; }
     a { color: inherit; text-decoration: none; }
@@ -216,6 +216,15 @@
     .setting-card h3 { margin: 0 0 6px; color: #344438; font-size: 12px; }
     .setting-card p { margin: 0 0 15px; color: #859087; font-size: 9px; line-height: 1.6; }
     .setting-line { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 10px 0; border-top: 1px solid #f0f2ef; color: #69756b; font-size: 9px; }
+    .resource-meter { height: 7px; margin-top: 12px; overflow: hidden; border-radius: 8px; background: #edf1ec; }
+    .resource-meter span { display: block; height: 100%; border-radius: inherit; background: #4a9660; }
+    .resource-control-card { margin: 16px 0; }
+    .resource-controls { display: grid; grid-template-columns: minmax(220px, 1.4fr) repeat(2, minmax(170px, 1fr)) auto; align-items: end; gap: 14px; margin-top: 18px; }
+    .resource-toggle { display: flex; min-height: 42px; align-items: center; gap: 10px; color: #344438; }
+    .resource-toggle input { width: 18px; height: 18px; accent-color: var(--green); }
+    .resource-toggle strong,
+    .resource-toggle small { display: block; }
+    .resource-toggle small { margin-top: 3px; color: #859087; font-size: 12px; }
     .switch { position: relative; width: 31px; height: 18px; border: 0; border-radius: 20px; background: #dfe5df; }
     .switch::after { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: white; box-shadow: 0 1px 3px #0002; content: ""; transition: .18s; }
     .switch.on { background: #4a9660; }
@@ -237,6 +246,9 @@
     .login-field { margin-top: 14px; }
     .login-field label { display: block; margin-bottom: 7px; color: #566359; font-size: 10px; font-weight: 750; }
     .login-field input { height: 43px; }
+    .remember-device { display: flex; align-items: center; gap: 9px; margin-top: 16px; color: #566359; font-size: 14px; }
+    .remember-device input { width: 17px; height: 17px; accent-color: var(--green); }
+    .remember-note { margin: 5px 0 0; color: #879087; font-size: 12px; }
     .login-submit { width: 100%; margin-top: 19px; }
     .demo-note { margin-top: 16px; padding: 10px; border: 1px solid #f1e4be; border-radius: 6px; background: #fff9e8; color: #8a743e; font-size: 9px; line-height: 1.5; }
     .otp-input { letter-spacing: .48em; text-align: center; font-size: 18px !important; font-weight: 750; }
@@ -318,6 +330,7 @@
       .pipeline-step strong { margin: 0; }
       .pipeline-step small { margin: 0 0 0 auto; text-align: right; }
       .agent-grid, .settings-grid { grid-template-columns: 1fr; }
+      .resource-controls { grid-template-columns: 1fr; }
       .login-screen { grid-template-columns: 1fr; }
       .login-visual { min-height: 220px; padding: 22px; }
       .login-quote { padding: 35px 0 0; }
@@ -326,6 +339,85 @@
       .login-panel { padding: 32px 22px; }
       .search-field { width: 145px; }
     }
+    .admin-shell { font-size: 15px; line-height: 1.5; }
+    .admin-shell .admin-top-left .brand-name { font-size: 17px; }
+    .admin-shell .brand-caption { font-size: 10px; }
+    .admin-shell .admin-context { font-size: 13px; }
+    .admin-shell .admin-user-name { font-size: 14px; }
+    .admin-shell .admin-user-role { font-size: 12px; }
+    .admin-shell .sidebar-label { font-size: 11px; }
+    .admin-shell .sidebar-nav button { font-size: 14px; }
+    .admin-shell .sidebar-count { font-size: 11px; }
+    .admin-shell .system-card-title { font-size: 13px; }
+    .admin-shell .system-card p { font-size: 12px; }
+    .admin-shell .page-title-row h1 { font-size: 28px; }
+    .admin-shell .page-subtitle { font-size: 14px; }
+    .admin-shell .stat-top { font-size: 13px; }
+    .admin-shell .stat-number { font-size: 30px; }
+    .admin-shell .stat-trend { font-size: 12px; }
+    .admin-shell .panel-head h2 { font-size: 16px; }
+    .admin-shell .panel-head .muted { font-size: 13px; }
+    .admin-shell .step-num { font-size: 11px; }
+    .admin-shell .pipeline-step strong { font-size: 13px; }
+    .admin-shell .pipeline-step small { font-size: 12px; }
+    .admin-shell .schedule-time { font-size: 14px; }
+    .admin-shell .schedule-desc { font-size: 13px; }
+    .admin-shell .data-table th { font-size: 12px; }
+    .admin-shell .data-table td { font-size: 13px; }
+    .admin-shell .table-title { font-size: 14px; }
+    .admin-shell .table-secondary { font-size: 12px; }
+    .admin-shell .badge { font-size: 12px; }
+    .admin-shell .row-action { font-size: 12px; }
+    .admin-shell .field { font-size: 14px; }
+    .admin-shell .btn { font-size: 14px; }
+    .admin-shell .btn-small { font-size: 13px; }
+    .admin-shell .agent-card h3 { font-size: 16px; }
+    .admin-shell .agent-card p { font-size: 13px; }
+    .admin-shell .agent-meta { font-size: 12px; }
+    .admin-shell .agent-status { font-size: 12px; }
+    .admin-shell .source-name,
+    .admin-shell .person-name { font-size: 14px; }
+    .admin-shell .source-url { font-size: 13px; }
+    .admin-shell .person-email,
+    .admin-shell .role-tag { font-size: 12px; }
+    .admin-shell .security-banner strong { font-size: 14px; }
+    .admin-shell .security-banner p { font-size: 13px; }
+    .admin-shell .setting-card h3 { font-size: 16px; }
+    .admin-shell .setting-card p { font-size: 14px; }
+    .admin-shell .setting-line { font-size: 13px; }
+    .login-screen { font-size: 16px; }
+    .login-quote p { font-size: 14px; }
+    .login-box h2 { font-size: 28px; }
+    .login-box > p { font-size: 14px; }
+    .login-field label,
+    .modal-label { font-size: 13px; }
+    .login-box .btn { font-size: 15px; }
+    .demo-note { font-size: 12px; }
+    .back-link { font-size: 13px; }
+    .modal-head h2 { font-size: 18px; }
+    .toast,
+    .empty-state { font-size: 14px; }
+    .site-header .brand-caption { font-size: 11px; }
+    .site-nav a { font-size: 14px; }
+    .ticker-inner { min-height: 42px; }
+    .ticker-label { font-size: 12px; }
+    .ticker-item,
+    .ticker-item strong { font-size: 13px; }
+    .ticker-note { font-size: 12px; }
+    .eyebrow { font-size: 12px; }
+    .hero-copy p { font-size: 16px; }
+    .hero-meta { font-size: 13px; }
+    .avatar-stack span { font-size: 11px; }
+    .image-caption { font-size: 12px; }
+    .text-link { font-size: 14px; }
+    .article-tag { font-size: 12px; }
+    .article-meta { font-size: 12px; }
+    .article-body p { font-size: 15px; }
+    .read-more { font-size: 14px; }
+    .editorial-band p { font-size: 15px; }
+    .band-form input { font-size: 15px; }
+    .band-form .btn { font-size: 15px; }
+    .footer-inner { font-size: 13px; }
   </style>
 </head>
 <body>
@@ -353,88 +445,135 @@
       menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
       logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>'
     };
-    const articles = [
-      { title: "Giá xoài Cát Hòa Lộc hôm nay: nhà vườn cần lưu ý điều gì?", category: "Giá nông sản", date: "26/11/2026", summary: "Cập nhật diễn biến thu mua tại các vựa miền Tây, cùng những yếu tố ảnh hưởng đến giá trong tuần.", image: "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=900&q=80" },
-      { title: "Nhà vườn Tiền Giang chủ động xử lý ra hoa nghịch vụ", category: "Kỹ thuật canh tác", date: "25/11/2026", summary: "Một số kinh nghiệm chăm sóc vườn xoài trong giai đoạn thời tiết chuyển mùa và mưa trái vụ.", image: "https://images.unsplash.com/photo-1591073113125-e46713c829ed?auto=format&fit=crop&w=900&q=80" },
-      { title: "Mở rộng thị trường xuất khẩu trái cây chính ngạch", category: "Thị trường", date: "24/11/2026", summary: "Mã số vùng trồng, truy xuất nguồn gốc và tiêu chuẩn chất lượng tiếp tục là chìa khóa cho nông sản.", image: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=900&q=80" }
-    ];
+    let articles = [];
+    let adminArticles = [];
+    let adminSources = [];
+    let adminRuns = [];
+    let agentResources = {
+      settings: { enabled: true, maxAiCallsDaily: 6, maxArticlesPerRun: 2 },
+      usage: { aiCallsToday: 0, enabledSources: 0, mediaUsedBytes: 0, mediaLimitBytes: 1073741824 },
+      runs: []
+    };
+    let adminUsers = [];
+    let adminStats = { published: 0, review: 0, sources: 0 };
+    let publishingMode = "automatic";
     let activeView = "home";
     let adminPage = "overview";
     let loginStep = "credentials";
+    let authChallenge = "";
+    let currentAdmin = null;
+    let ownerExists = false;
+    let setupEnrollment = null;
+    const inviteToken = new URLSearchParams(window.location.search).get("invite") || "";
     let toastTimer;
     const safe = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    async function api(path, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (options.body && typeof options.body === "string" && !headers.has("content-type")) headers.set("content-type", "application/json");
+      const response = await fetch(path, { credentials: "same-origin", ...options, headers });
+      const result = response.headers.get("content-type")?.includes("application/json") ? await response.json() : null;
+      if (!response.ok) throw new Error(result?.error || `Yêu cầu thất bại (${response.status}).`);
+      return result;
+    }
+    async function uploadMedia(file) {
+      const response = await fetch("/api/admin/media", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": file.type },
+        body: file
+      });
+      const result = response.headers.get("content-type")?.includes("application/json") ? await response.json() : null;
+      if (!response.ok) throw new Error(result?.error || `Tải ảnh thất bại (${response.status}).`);
+      return result;
+    }
+    const sendJson = (method, body, headers = {}) => ({ method, headers, body: JSON.stringify(body) });
+    const articleDate = (value) => value ? new Date(value).toLocaleDateString("vi-VN") : "";
     const brand = (admin) => `<a class="brand" href="#" data-action="${admin ? "home" : "home"}"><span class="brand-mark">${icons.mango}</span><span><span class="brand-name">Xoài Cát Hòa Lộc</span><span class="brand-caption">${admin ? "TRUNG TÂM ĐIỀU HÀNH" : "Chuyện mùa màng miền Tây"}</span></span></a>`;
-    const articleCard = (article, i) => `<article class="article-card" id="${i === 1 ? "ky-thuat" : i === 2 ? "thi-truong" : ""}"><div class="article-image" style="background-image:url('${article.image}')"><span class="article-tag">${safe(article.category)}</span></div><div class="article-body"><div class="article-meta"><span>${safe(article.date)}</span><span class="dot"></span><span>4 phút đọc</span></div><h3>${safe(article.title)}</h3><p>${safe(article.summary)}</p><a class="read-more" href="#" data-action="article" data-index="${i}">Đọc bài viết ${icons.arrow}</a></div></article>`;
+    const articleCard = (article, i) => `<article class="article-card" id="${i === 0 ? "ky-thuat" : i === 1 ? "thi-truong" : ""}"><div class="article-image" style="background-image:url('${safe(article.image || "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=900&q=80")}')"><span class="article-tag">${safe(article.category)}</span></div><div class="article-body"><div class="article-meta"><span>${safe(articleDate(article.publishedAt))}</span><span class="dot"></span><span>4 phút đọc</span></div><h3>${safe(article.title)}</h3><p>${safe(article.summary)}</p><a class="read-more" href="/?article=${encodeURIComponent(article.slug)}" data-action="article" data-index="${i}">Đọc bài viết ${icons.arrow}</a></div></article>`;
     function renderHome() {
       return `<header class="site-header"><div class="wrap header-inner">${brand(false)}<nav class="site-nav" id="site-nav"><a href="#tin-moi">Tin mới</a><a href="#gia-nong-san">Giá nông sản</a><a href="#ky-thuat">Kỹ thuật</a><a href="#thi-truong">Thị trường</a><a href="#ve-chung-toi">Về chúng tôi</a></nav><div class="header-actions"><button class="btn btn-outline btn-small" data-action="login">${icons.lock} Quản trị</button><button class="icon-btn menu-toggle" data-action="menu" aria-label="Mở menu">${icons.menu}</button></div></div></header>
-      <div class="ticker" id="gia-nong-san"><div class="wrap ticker-inner"><span class="ticker-label">Thị trường hôm nay</span><span class="ticker-item"><strong>Xoài Cát Hòa Lộc</strong><span>35.000–55.000đ/kg</span><span class="ticker-up">↗ 2,4%</span></span><span class="ticker-item"><strong>Sầu riêng Ri6</strong><span>65.000–82.000đ/kg</span></span><span class="ticker-item"><strong>Thanh long</strong><span>12.000–18.000đ/kg</span></span><span class="ticker-note">Giá minh họa · chưa kết nối nguồn trực tiếp</span></div></div>
+      <div class="ticker" id="gia-nong-san"><div class="wrap ticker-inner"><span class="ticker-label">Thị trường hôm nay</span><span class="ticker-item"><strong>Xoài Cát Hòa Lộc</strong><span>Chưa có báo giá xác thực</span></span><span class="ticker-item"><strong>Sầu riêng Ri6</strong><span>Chưa có dữ liệu</span></span><span class="ticker-item"><strong>Thanh long</strong><span>Chưa có dữ liệu</span></span><span class="ticker-note">Chỉ hiển thị giá khi có nguồn đáng tin cậy</span></div></div>
       <main><section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><span class="eyebrow">Từ vườn nhà đến thị trường</span><h1>Câu chuyện của <span class="headline-highlight">mùa vàng</span> <span class="headline-end">miền Tây.</span></h1><p>Tin tức nông sản chọn lọc, giá cả thị trường và kiến thức canh tác hữu ích — dành cho người trồng, người bán và người yêu trái cây Việt.</p><div class="hero-buttons"><a class="btn" href="#tin-moi">Khám phá tin mới ${icons.arrow}</a><a class="btn btn-outline" href="#ky-thuat">Góc nhà vườn</a></div><div class="hero-meta"><span class="avatar-stack"><span>NT</span><span>MH</span><span>AG</span></span><span>Thông tin được tổng hợp và dẫn nguồn minh bạch</span></div></div><div class="hero-image"><span class="image-caption">Đặc sản Đồng bằng sông Cửu Long</span></div></div></section>
-      <section class="section" id="tin-moi"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">Từ vùng trồng đến bàn ăn</span><h2>Tin mới mỗi ngày</h2></div><a class="text-link" href="#" data-action="all-articles">Xem tất cả ${icons.arrow}</a></div><div class="article-grid">${articles.map(articleCard).join("")}</div></div></section>
+      <section class="section" id="tin-moi"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">Từ vùng trồng đến bàn ăn</span><h2>Tin mới mỗi ngày</h2></div></div><div class="article-grid">${articles.length ? articles.map(articleCard).join("") : `<div class="empty-state">Chưa có bài viết được xuất bản. Nội dung mới sẽ hiển thị tại đây sau khi agent xử lý nguồn tin.</div>`}</div></div></section>
       <section class="wrap editorial-band" id="ve-chung-toi"><div><span class="eyebrow" style="color:#dce98c">Bản tin nhà vườn</span><h2>Chuyện nông sản, gửi bạn mỗi <span style="white-space:nowrap">tuần.</span></h2><p>Nhận tin chọn lọc về giá cả, mùa vụ và thị trường — súc tích, có nguồn tham khảo, không làm phiền hộp thư.</p></div><form class="band-form" id="subscribe-form"><input type="email" placeholder="Địa chỉ email của bạn" required aria-label="Địa chỉ email"><button class="btn" type="submit">Đăng ký nhận tin ${icons.arrow}</button></form></section></main>
       <footer class="site-footer"><div class="wrap footer-inner"><span>© 2026 xoaicathoaloc.vn · Cùng nâng tầm nông sản miền Tây.</span><div class="footer-links"><a href="#ve-chung-toi">Giới thiệu</a><a href="#" data-action="sources-info">Nguồn tin</a><a href="#" data-action="login">Quản trị hệ thống</a></div><span>Minh bạch nguồn · Tôn trọng bản quyền</span></div></footer>`;
     }
     const adminNav = [
       { section: "ĐIỀU HÀNH" },
       { id: "overview", label: "Tổng quan", icon: "grid" },
-      { id: "articles", label: "Bài viết", icon: "file", count: "12" },
+      { id: "articles", label: "Bài viết", icon: "file", count: "" },
       { id: "agents", label: "AI Agents", icon: "bot" },
+      { id: "resources", label: "Tài nguyên Agent", icon: "chart" },
       { id: "sources", label: "Nguồn tin", icon: "rss" },
       { section: "HỆ THỐNG" },
       { id: "admins", label: "Quản trị viên", icon: "users" },
       { id: "settings", label: "Cài đặt & bảo mật", icon: "settings" }
     ];
-    const sidebar = () => `<aside class="admin-sidebar">${adminNav.map(item => item.section ? `<div class="sidebar-label">${item.section}</div>` : `<div class="sidebar-nav"><button class="${adminPage === item.id ? "active" : ""}" data-page="${item.id}">${icons[item.icon]} ${item.label}${item.count ? `<span class="sidebar-count">${item.count}</span>` : ""}</button></div>`).join("")}<div class="sidebar-bottom"><div class="system-card"><div class="system-card-title"><span class="online-dot"></span> Hệ thống đang hoạt động</div><p>Cloudflare Pages · D1 · R2<br>Đồng bộ lần cuối: 2 phút trước</p></div><div class="sidebar-nav" style="margin-top:12px"><button data-action="logout">${icons.logout} Đăng xuất</button></div></div></aside>`;
-    const adminTop = () => `<header class="admin-topbar"><div class="admin-top-left">${brand(true)}<span class="admin-context">Bảng điều khiển</span></div><div class="admin-top-right"><button class="icon-btn" data-action="notifications" aria-label="Thông báo">${icons.bell}</button><div class="admin-user"><span class="admin-avatar">NA</span><span class="admin-user-copy"><span class="admin-user-name">Nguyễn An</span><span class="admin-user-role">Quản trị viên cấp cao</span></span></div></div></header>`;
-    const articleRows = () => [
-      ["Giá xoài Cát Hòa Lộc tại vựa miền Tây ngày 26/11", "gia-xoai-cat-hoa-loc-26-11", "Giá nông sản", "Đã xuất bản", "26/11/2026"],
-      ["Nhà vườn Tiền Giang chủ động xử lý ra hoa nghịch vụ", "xu-ly-ra-hoa-nghich-vu-tien-giang", "Kỹ thuật canh tác", "Chờ duyệt", "26/11/2026"],
-      ["Thị trường trái cây xuất khẩu: cập nhật tiêu chuẩn vùng trồng", "thi-truong-xuat-khau-vung-trong", "Thị trường", "Đã xuất bản", "25/11/2026"],
-      ["Kinh nghiệm bảo quản xoài sau thu hoạch", "bao-quan-xoai-sau-thu-hoach", "Sau thu hoạch", "Bản nháp", "25/11/2026"]
-    ].map(row => `<tr><td><div class="table-title">${row[0]}</div><div class="table-secondary">/${row[1]}</div></td><td>${row[2]}</td><td><span class="badge ${row[3] === "Bản nháp" ? "badge-draft" : row[3] === "Chờ duyệt" ? "badge-review" : ""}">${row[3]}</span></td><td>${row[4]}</td><td><button class="row-action" data-action="review" data-title="${safe(row[0])}">Mở bài viết</button></td></tr>`).join("");
+    const sidebar = () => `<aside class="admin-sidebar">${adminNav.filter(item => !["admins", "settings"].includes(item.id) || currentAdmin?.role === "owner").map(item => item.section ? `<div class="sidebar-label">${item.section}</div>` : `<div class="sidebar-nav"><button class="${adminPage === item.id ? "active" : ""}" data-page="${item.id}">${icons[item.icon]} ${item.label}${item.id === "articles" && adminStats.review ? `<span class="sidebar-count">${adminStats.review}</span>` : ""}</button></div>`).join("")}<div class="sidebar-bottom"><div class="system-card"><div class="system-card-title"><span class="online-dot"></span> Hệ thống đã kết nối</div><p>Cloudflare Worker · D1 · R2<br>Dữ liệu được tải trực tiếp từ máy chủ.</p></div><div class="sidebar-nav" style="margin-top:12px"><button data-action="logout">${icons.logout} Đăng xuất</button></div></div></aside>`;
+    const adminTop = () => `<header class="admin-topbar"><div class="admin-top-left">${brand(true)}<span class="admin-context">Bảng điều khiển</span></div><div class="admin-top-right"><button class="icon-btn" data-action="notifications" aria-label="Thông báo">${icons.bell}</button><div class="admin-user"><span class="admin-avatar">${safe((currentAdmin?.displayName || currentAdmin?.email || "QT").slice(0, 2).toUpperCase())}</span><span class="admin-user-copy"><span class="admin-user-name">${safe(currentAdmin?.displayName || currentAdmin?.email || "")}</span><span class="admin-user-role">${currentAdmin?.role === "owner" ? "Chủ sở hữu" : currentAdmin?.role === "editor" ? "Biên tập viên" : "Kiểm duyệt"}</span></span></div></div></header>`;
+    const articleRows = () => adminArticles.length ? adminArticles.map(article => {
+      const status = article.status === "published" ? "Đã xuất bản" : article.status === "review" ? "Chờ duyệt" : "Bản nháp";
+      const badge = article.status === "draft" ? "badge-draft" : article.status === "review" ? "badge-review" : "";
+      return `<tr><td><div class="table-title">${safe(article.title)}</div><div class="table-secondary">/${safe(article.slug)}</div></td><td>${safe(article.category)}</td><td><span class="badge ${badge}">${status}</span></td><td>${safe(articleDate(article.created_at))}</td><td><button class="row-action" data-action="review" data-id="${safe(article.id)}">Mở bài viết</button></td></tr>`;
+    }).join("") : `<tr><td colspan="5"><div class="empty-state">Chưa có bài viết trong cơ sở dữ liệu.</div></td></tr>`;
     function overviewPage() {
-      return `<div class="page-title-row"><div><h1>Chào buổi sáng, An 👋</h1><div class="page-subtitle">Đây là tình hình vận hành hệ thống tin tức hôm nay.</div></div><div class="title-actions"><button class="btn btn-outline btn-small" data-action="view-site">${icons.arrow} Xem trang tin</button><button class="btn btn-small" data-action="run-agent">${icons.bot} Chạy agent ngay</button></div></div>
-      <div class="stats-grid"><div class="stat-card"><div class="stat-top"><span>Bài viết đã xuất bản</span><span class="stat-icon">${icons.file}</span></div><div class="stat-number">248</div><div class="stat-trend"><strong>+18</strong> bài trong tháng này</div></div><div class="stat-card"><div class="stat-top"><span>Đang chờ biên tập</span><span class="stat-icon">${icons.clock}</span></div><div class="stat-number">12</div><div class="stat-trend">4 bài cần duyệt hôm nay</div></div><div class="stat-card"><div class="stat-top"><span>Nguồn tin đang theo dõi</span><span class="stat-icon">${icons.rss}</span></div><div class="stat-number">16</div><div class="stat-trend"><strong>14 hoạt động</strong> · 2 tạm dừng</div></div><div class="stat-card"><div class="stat-top"><span>Hình ảnh trên R2</span><span class="stat-icon">${icons.chart}</span></div><div class="stat-number">1,28 GB</div><div class="stat-trend">Trong giới hạn lưu trữ Cloudflare</div></div></div>
-      <div class="admin-grid"><section class="panel"><div class="panel-head"><h2>Quy trình AI Content Agent</h2><span class="badge">Đang vận hành</span></div><div class="panel-content"><div class="pipeline"><div class="pipeline-step"><span class="step-num">01</span><strong>Thu thập RSS</strong><small>16 nguồn theo dõi</small></div><div class="pipeline-step"><span class="step-num">02</span><strong>Lọc tin & loại trùng</strong><small>Kiểm tra đường dẫn nguồn</small></div><div class="pipeline-step"><span class="step-num">03</span><strong>Biên tập AI</strong><small>SEO · kiểm chứng</small></div><div class="pipeline-step"><span class="step-num">04</span><strong>Ảnh → WebP</strong><small>Lưu trữ Cloudflare R2</small></div><div class="pipeline-step"><span class="step-num">05</span><strong>Xuất bản</strong><small>D1 · làm mới bộ nhớ đệm</small></div></div></div></section>
+      return `<div class="page-title-row"><div><h1>Xin chào, ${safe(currentAdmin?.displayName || "quản trị viên")} 👋</h1><div class="page-subtitle">Số liệu hiện lấy trực tiếp từ cơ sở dữ liệu.</div></div><div class="title-actions"><button class="btn btn-outline btn-small" data-action="view-site">${icons.arrow} Xem trang tin</button>${["owner", "editor"].includes(currentAdmin?.role) ? `<button class="btn btn-small" data-action="run-agent">${icons.bot} Chạy agent ngay</button>` : ""}</div></div>
+      <div class="stats-grid"><div class="stat-card"><div class="stat-top"><span>Bài viết đã xuất bản</span><span class="stat-icon">${icons.file}</span></div><div class="stat-number">${adminStats.published}</div><div class="stat-trend">Bài đang hiển thị công khai</div></div><div class="stat-card"><div class="stat-top"><span>Đang chờ biên tập</span><span class="stat-icon">${icons.clock}</span></div><div class="stat-number">${adminStats.review}</div><div class="stat-trend">Bản nháp và bài cần duyệt</div></div><div class="stat-card"><div class="stat-top"><span>Nguồn tin đang theo dõi</span><span class="stat-icon">${icons.rss}</span></div><div class="stat-number">${adminStats.sources}</div><div class="stat-trend">Nguồn RSS đang bật</div></div><div class="stat-card"><div class="stat-top"><span>Chế độ xuất bản</span><span class="stat-icon">${icons.shield}</span></div><div class="stat-number">${publishingMode === "automatic" ? "Tự động" : "Chờ duyệt"}</div><div class="stat-trend">Có thể đổi trong Cài đặt</div></div></div>
+      <div class="admin-grid"><section class="panel"><div class="panel-head"><h2>Quy trình AI Content Agent</h2><span class="badge">${adminStats.sources ? "Đã cấu hình nguồn" : "Chưa có nguồn"}</span></div><div class="panel-content"><div class="pipeline"><div class="pipeline-step"><span class="step-num">01</span><strong>Thu thập RSS</strong><small>${adminStats.sources} nguồn đang bật</small></div><div class="pipeline-step"><span class="step-num">02</span><strong>Lọc tin & loại trùng</strong><small>Kiểm tra đường dẫn nguồn</small></div><div class="pipeline-step"><span class="step-num">03</span><strong>Biên tập AI</strong><small>Workers AI · hạn mức miễn phí</small></div><div class="pipeline-step"><span class="step-num">04</span><strong>Ảnh có quyền sử dụng</strong><small>R2 · tải lên thủ công</small></div><div class="pipeline-step"><span class="step-num">05</span><strong>Xuất bản</strong><small>D1 · nguồn bắt buộc</small></div></div></div></section>
       <section class="panel"><div class="panel-head"><h2>Lịch chạy tự động</h2><button class="row-action" data-page="agents">Quản lý lịch</button></div><div class="panel-content"><div class="schedule-list"><div class="schedule-row"><span class="schedule-time">06:30</span><span class="schedule-desc">Bản tin sáng · giờ Việt Nam</span><span class="schedule-status"></span></div><div class="schedule-row"><span class="schedule-time">11:30</span><span class="schedule-desc">Cập nhật giữa ngày</span><span class="schedule-status"></span></div><div class="schedule-row"><span class="schedule-time">17:30</span><span class="schedule-desc">Tổng hợp cuối ngày</span><span class="schedule-status"></span></div></div></div></section></div>
       <section class="panel" style="margin-top:16px"><div class="panel-head"><h2>Bài viết gần đây</h2><button class="row-action" data-page="articles">Tất cả bài viết →</button></div><div class="article-table-wrap"><table class="data-table"><thead><tr><th>Tiêu đề bài viết</th><th>Chuyên mục</th><th>Trạng thái</th><th>Ngày tạo</th><th></th></tr></thead><tbody>${articleRows()}</tbody></table></div></section>`;
     }
     function articlesPage() {
-      return `<div class="page-title-row"><div><h1>Quản lý bài viết</h1><div class="page-subtitle">Kiểm duyệt nội dung, nguồn tham khảo và trạng thái xuất bản.</div></div><div class="title-actions"><button class="btn btn-small" data-action="new-article">${icons.plus} Tạo bài viết</button></div></div><section class="panel"><div class="panel-head"><div class="article-toolbar"><input class="field search-field" id="article-search" placeholder="Tìm tiêu đề hoặc đường dẫn…">${["Tất cả", "Chờ duyệt", "Đã xuất bản", "Bản nháp"].map(x=>`<button class="row-action filter-btn" data-action="filter" data-filter="${x}">${x}</button>`).join("")}</div><span class="muted">248 bài viết</span></div><div class="article-table-wrap"><table class="data-table"><thead><tr><th>Tiêu đề bài viết</th><th>Chuyên mục</th><th>Trạng thái</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead><tbody id="article-rows">${articleRows()}</tbody></table></div></section>`;
+      return `<div class="page-title-row"><div><h1>Quản lý bài viết</h1><div class="page-subtitle">Kiểm duyệt nội dung, nguồn tham khảo và trạng thái xuất bản.</div></div>${["owner", "editor"].includes(currentAdmin?.role) ? `<div class="title-actions"><button class="btn btn-small" data-action="new-article">${icons.plus} Tạo bài viết</button></div>` : ""}</div><section class="panel"><div class="panel-head"><div class="article-toolbar"><input class="field search-field" id="article-search" placeholder="Tìm tiêu đề hoặc đường dẫn…">${["Tất cả", "Chờ duyệt", "Đã xuất bản", "Bản nháp"].map(x=>`<button class="row-action filter-btn" data-action="filter" data-filter="${x}">${x}</button>`).join("")}</div><span class="muted">${adminArticles.length} bài trong trang</span></div><div class="article-table-wrap"><table class="data-table"><thead><tr><th>Tiêu đề bài viết</th><th>Chuyên mục</th><th>Trạng thái</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead><tbody id="article-rows">${articleRows()}</tbody></table></div></section>`;
     }
     function agentsPage() {
       const agents = [
-        ["Thu thập nguồn tin", "Theo dõi RSS và cổng thông tin nông nghiệp; phát hiện bài mới, lọc trùng theo URL.", "16 nguồn", "06:30 · 11:30 · 17:30"],
-        ["Biên tập & SEO", "Tổng hợp nhiều nguồn thành bài viết mới; tạo đoạn mở bài, tiêu đề, đường dẫn và dữ liệu NewsArticle.", "Gemini / Workers AI", "Sau khi lọc nguồn"],
-        ["Xử lý hình ảnh", "Chọn ảnh phù hợp, chuyển sang WebP, đặt tên theo đường dẫn bài viết và tải lên Cloudflare R2.", "xoaicathoaloc-media", "Sau biên tập"],
-        ["Xuất bản & bộ nhớ đệm", "Ghi bài vào D1, xác minh nguồn, làm mới bộ nhớ đệm trang chủ và chuyên mục.", "D1 · Pages Functions", "Sau kiểm duyệt"],
-        ["Kiểm chứng nội dung", "Rà soát trích dẫn, số liệu giá, từ khóa nhạy cảm và nguồn tham khảo.", "Có người kiểm duyệt", "Trước khi xuất bản"],
-        ["Điều phối agent", "Xếp lịch, giới hạn lượt chạy, theo dõi nhật ký và báo lỗi từng công đoạn.", "Workers · Cron Triggers", "3 lần/ngày"]
+        ["Thu thập nguồn tin", "Theo dõi RSS công khai qua HTTPS; bỏ qua liên kết đã xử lý và giới hạn số bài mỗi lần chạy.", `${adminStats.sources} nguồn`, "06:30 · 11:30 · 17:30"],
+        ["Biên tập & SEO", "Tạo bản thảo tiếng Việt từ tiêu đề và đoạn trích RSS; không sao chép nguyên văn.", "Workers AI · Free quota", "Sau khi lọc trùng"],
+        ["Quản lý hình ảnh", "Tải ảnh được phép sử dụng lên R2; không tự chép ảnh từ website nguồn.", "Cloudflare R2", "Khi biên tập viên tải lên"],
+        ["Xuất bản", "Lưu bài vào D1; tự đăng theo chế độ đã chọn nếu có nguồn và vượt kiểm tra dữ liệu.", "D1", "Sau khi kiểm tra"],
+        ["Kiểm tra nội dung", "Thiếu nguồn, nội dung quá ngắn hoặc số liệu không khớp sẽ chuyển sang chờ duyệt.", "Quy tắc máy chủ", "Trước khi đăng"],
+        ["Điều phối", "Cron chạy ba lần mỗi ngày theo giờ Việt Nam; ghi kết quả và lỗi vào nhật ký.", "Workers Cron", "3 lần/ngày"]
       ];
-      return `<div class="page-title-row"><div><h1>Quản lý AI Agents</h1><div class="page-subtitle">Điều phối tác nhân theo từng bước trong quy trình xuất bản.</div></div><button class="btn btn-small" data-action="add-agent">${icons.plus} Thêm agent</button></div><div class="security-banner">${icons.shield}<div><strong>Kiểm soát xuất bản có người kiểm duyệt</strong><p>Agent chỉ tạo bản nháp. Bài viết có dữ liệu giá hoặc nội dung nhạy cảm cần biên tập viên xác nhận nguồn trước khi xuất bản tự động.</p></div></div><div class="agent-grid">${agents.map((a,i)=>`<article class="agent-card"><div class="agent-card-head"><span class="agent-icon">${icons.bot}</span><span class="agent-status">${i===4 ? "Chờ duyệt" : "Đang hoạt động"}</span></div><h3>${a[0]}</h3><p>${a[1]}</p><div class="agent-meta"><span>${a[2]}</span><span>${a[3]}</span></div><button class="btn btn-outline btn-small" data-action="${i===4?"configure-agent":"run-agent"}" data-agent="${a[0]}">${i===4?"Cấu hình agent":"Chạy thử"}</button></article>`).join("")}</div><section class="panel" style="margin-top:16px"><div class="panel-head"><h2>Nhật ký hoạt động gần đây</h2><span class="muted">Hôm nay · giờ Việt Nam</span></div><div class="source-row"><div><div class="source-name">Thu thập nguồn tin hoàn tất</div><div class="source-url">06:32 · 24 mục mới · 8 bài phù hợp · 3 đường dẫn trùng đã bỏ qua</div></div><span class="badge">Thành công</span></div><div class="source-row"><div><div class="source-name">Biên tập AI · 4 bản nháp</div><div class="source-url">06:41 · Đang chờ biên tập viên kiểm tra nguồn và dữ liệu</div></div><span class="badge badge-review">Chờ duyệt</span></div><div class="source-row"><div><div class="source-name">Xử lý ảnh trên R2</div><div class="source-url">06:44 · 4 ảnh WebP · dung lượng tiết kiệm 62%</div></div><span class="badge">Thành công</span></div></section>`;
+      return `<div class="page-title-row"><div><h1>Quản lý AI Agents</h1><div class="page-subtitle">Điều phối RSS, biên tập nội dung và theo dõi các lần chạy.</div></div>${["owner", "editor"].includes(currentAdmin?.role) ? `<button class="btn btn-small" data-action="run-agent">${icons.bot} Chạy agent ngay</button>` : ""}</div><div class="security-banner">${icons.shield}<div><strong>Xuất bản có kiểm soát</strong><p>Bài tự đăng cần ít nhất hai nguồn RSS khác nhau; số liệu không đối chiếu được hoặc nội dung thiếu căn cứ sẽ chờ duyệt.</p></div></div><div class="agent-grid">${agents.map((a,i)=>`<article class="agent-card"><div class="agent-card-head"><span class="agent-icon">${icons.bot}</span><span class="agent-status">${i===4 ? "Kiểm tra nội dung" : "Đã cấu hình"}</span></div><h3>${a[0]}</h3><p>${a[1]}</p><div class="agent-meta"><span>${a[2]}</span><span>${a[3]}</span></div>${["owner", "editor"].includes(currentAdmin?.role) ? `<button class="btn btn-outline btn-small" data-action="run-agent" data-agent="${safe(a[0])}">${i===4?"Chạy kiểm tra":"Chạy quy trình"}</button>` : ""}</article>`).join("")}</div><section class="panel" style="margin-top:16px"><div class="panel-head"><h2>Nhật ký agent</h2><span class="muted">Lưu trên D1</span></div>${adminRuns.length ? adminRuns.map(run=>`<div class="source-row"><div><div class="source-name">${safe(run.trigger_type === "cron" ? "Lịch tự động" : "Chạy thủ công")} · ${safe(run.status)}</div><div class="source-url">${safe(run.started_at)} · ${safe(run.message)} · ${run.generated} bài tạo, ${run.published} bài đăng</div></div><span class="badge ${run.status === "failed" ? "badge-draft" : run.status === "partial" ? "badge-review" : ""}">${safe(run.status)}</span></div>`).join("") : `<div class="empty-state">Chưa có lần chạy nào. Thêm nguồn RSS rồi bấm “Chạy agent ngay”.</div>`}</section>`;
     }
     function sourcesPage() {
-      const sources = [["Báo Nông nghiệp & Môi trường", "nongnghiepmoitruong.vn · RSS", "Đang theo dõi"], ["Cổng thông tin tỉnh Đồng Tháp", "dongthap.gov.vn · RSS", "Đang theo dõi"], ["Khuyến nông Tiền Giang", "khuyennong.tiengiang.gov.vn", "Đang theo dõi"], ["Cổng thông tin tỉnh Vĩnh Long", "vinhlong.gov.vn · RSS", "Đang theo dõi"], ["Bản tin thị trường nông sản", "AgriMarket · RSS", "Tạm dừng"]];
-      return `<div class="page-title-row"><div><h1>Nguồn tin</h1><div class="page-subtitle">Danh sách nguồn tham khảo đã cấu hình để agent thu thập tin.</div></div><button class="btn btn-small" data-action="add-source">${icons.plus} Thêm nguồn</button></div><div class="security-banner">${icons.shield}<div><strong>Trích dẫn nguồn là bắt buộc</strong><p>Mỗi bài viết cần lưu đường dẫn nguồn duy nhất, tên nguồn và liên kết tham khảo để hiển thị ở cuối bài.</p></div></div><section class="panel"><div class="panel-head"><h2>Danh sách nguồn · 16</h2><input class="field search-field" placeholder="Tìm nguồn tin…"></div>${sources.map((s,i)=>`<div class="source-row"><div><div class="source-name">${s[0]}</div><div class="source-url">${s[1]}</div></div><div style="display:flex;align-items:center;gap:12px"><span class="badge ${i===4?"badge-draft":""}">${s[2]}</span><button class="row-action" data-action="source-toggle">${i===4?"Bật lại":"Tạm dừng"}</button></div></div>`).join("")}</section>`;
+      return `<div class="page-title-row"><div><h1>Nguồn tin</h1><div class="page-subtitle">Chỉ thêm RSS công khai qua HTTPS; bài viết sẽ lưu liên kết nguồn.</div></div>${["owner", "editor"].includes(currentAdmin?.role) ? `<button class="btn btn-small" data-action="add-source">${icons.plus} Thêm nguồn</button>` : ""}</div><div class="security-banner">${icons.shield}<div><strong>Trích dẫn nguồn là bắt buộc</strong><p>Agent chỉ lấy tiêu đề và nội dung RSS, không sao chép ảnh hoặc toàn văn từ website nguồn.</p></div></div><section class="panel"><div class="panel-head"><h2>Danh sách nguồn · ${adminSources.length}</h2></div>${adminSources.length ? adminSources.map(source=>`<div class="source-row"><div><div class="source-name">${safe(source.name)}</div><div class="source-url">${safe(source.feed_url)} · ${safe(source.category)}</div></div><div style="display:flex;align-items:center;gap:12px"><span class="badge ${source.enabled ? "" : "badge-draft"}">${source.enabled ? "Đang theo dõi" : "Tạm dừng"}</span>${currentAdmin?.role === "owner" ? `<button class="row-action" data-action="source-toggle" data-id="${safe(source.id)}" data-enabled="${source.enabled ? "true" : "false"}">${source.enabled ? "Tạm dừng" : "Bật lại"}</button>` : ""}</div></div>`).join("") : `<div class="empty-state">Chưa có nguồn. Hãy thêm URL RSS HTTPS.</div>`}</section>`;
     }
     function adminsPage() {
-      const people = [["NA","Nguyễn An","an@xoaicathoaloc.vn","Quản trị viên cấp cao"],["LT","Lê Thị Mai","mai@xoaicathoaloc.vn","Biên tập viên"],["PV","Phạm Văn Hùng","hung@xoaicathoaloc.vn","Kiểm duyệt"]];
-      return `<div class="page-title-row"><div><h1>Quản trị viên & phân quyền</h1><div class="page-subtitle">Quản lý người dùng, vai trò và quyền truy cập hệ thống.</div></div><button class="btn btn-small" data-action="invite-admin">${icons.plus} Mời quản trị viên</button></div><div class="security-banner">${icons.shield}<div><strong>Bắt buộc xác thực đa yếu tố (MFA)</strong><p>Đăng nhập quản trị cần mật khẩu và mã OTP. Mỗi vai trò chỉ được cấp các quyền cần thiết; thao tác nhạy cảm cần được ghi vào nhật ký kiểm tra.</p></div></div><section class="panel"><div class="panel-head"><h2>Thành viên có quyền truy cập</h2><span class="badge">3 đang hoạt động</span></div><div class="panel-content"><div class="admin-list">${people.map((p,i)=>`<div class="admin-person"><span class="admin-avatar">${p[0]}</span><span class="person-info"><span class="person-name">${p[1]} ${i===0?'<span class="muted" style="font-size:8px;font-weight:500">· Bạn</span>':""}</span><span class="person-email">${p[2]}</span></span><span class="role-tag ${i===1?"editor":i===2?"reviewer":""}">${p[3]}</span><button class="row-action" data-action="edit-admin" data-name="${p[1]}">Phân quyền</button></div>`).join("")}</div></div></section><div class="admin-grid"><section class="panel"><div class="panel-head"><h2>Vai trò & quyền</h2></div>${[["Quản trị viên cấp cao","Toàn quyền · quản lý tài khoản và cấu hình"],["Biên tập viên","Tạo, chỉnh sửa và quản lý bản nháp bài viết"],["Kiểm duyệt","Duyệt nội dung, kiểm tra nguồn, xuất bản"]].map((x,i)=>`<div class="source-row"><div><div class="source-name">${x[0]}</div><div class="source-url">${x[1]}</div></div><button class="row-action" data-action="edit-role" data-role="${x[0]}">Chi tiết quyền</button></div>`).join("")}</section><section class="panel"><div class="panel-head"><h2>Đăng nhập gần đây</h2></div><div class="panel-content"><div class="schedule-list"><div class="schedule-row"><span class="schedule-time">09:14</span><span class="schedule-desc">Nguyễn An · OTP thành công</span><span class="schedule-status"></span></div><div class="schedule-row"><span class="schedule-time">08:52</span><span class="schedule-desc">Lê Thị Mai · OTP thành công</span><span class="schedule-status"></span></div><div class="schedule-row"><span class="schedule-time">Hôm qua</span><span class="schedule-desc">Đăng nhập mới từ thiết bị lạ</span><span class="badge badge-draft">Đã xác minh</span></div></div></div></section></div>`;
+      return `<div class="page-title-row"><div><h1>Quản trị viên & phân quyền</h1><div class="page-subtitle">Tài khoản, vai trò và trạng thái xác thực hai lớp.</div></div><button class="btn btn-small" data-action="invite-admin">${icons.plus} Mời quản trị viên</button></div><div class="security-banner">${icons.shield}<div><strong>Mật khẩu + Authenticator OTP</strong><p>Lời mời chỉ dùng một lần, hết hạn sau 48 giờ. Chia sẻ liên kết lời mời qua kênh riêng.</p></div></div><section class="panel"><div class="panel-head"><h2>Thành viên có quyền truy cập</h2><span class="badge">${adminUsers.length} tài khoản</span></div><div class="panel-content"><div class="admin-list">${adminUsers.map(person=>`<div class="admin-person"><span class="admin-avatar">${safe((person.display_name || person.email).slice(0, 2).toUpperCase())}</span><span class="person-info"><span class="person-name">${safe(person.display_name)}</span><span class="person-email">${safe(person.email)} · ${person.totp_enabled ? "OTP đã bật" : "Chưa bật OTP"}</span></span><span class="role-tag ${person.role === "editor" ? "editor" : person.role === "reviewer" ? "reviewer" : ""}">${person.role === "owner" ? "Chủ sở hữu" : person.role === "editor" ? "Biên tập viên" : "Kiểm duyệt"}</span>${person.role !== "owner" ? `<button class="row-action" data-action="edit-admin" data-id="${safe(person.id)}" data-role="${safe(person.role)}">Phân quyền</button><button class="row-action" data-action="remove-admin" data-id="${safe(person.id)}">Gỡ</button>` : ""}</div>`).join("")}</div></div></section>`;
     }
     function settingsPage() {
-      return `<div class="page-title-row"><div><h1>Cài đặt & bảo mật</h1><div class="page-subtitle">Cấu hình nền tảng, xuất bản, bảo vệ tài khoản và kiểm soát nội dung.</div></div><button class="btn btn-small" data-action="save-settings">Lưu thay đổi</button></div><div class="settings-grid"><section class="setting-card"><h3>Nền tảng Cloudflare</h3><p>Cấu hình kết nối theo kiến trúc đề xuất trong tài liệu.</p><div class="setting-line"><span>Pages Functions · trang web & API</span><span class="badge">Kết nối</span></div><div class="setting-line"><span>D1 · xoaicathoaloc-db</span><span class="badge">Kết nối</span></div><div class="setting-line"><span>R2 · xoaicathoaloc-media</span><span class="badge">Kết nối</span></div><div class="setting-line"><span>Bộ nhớ đệm trang chủ · 15 phút</span><button class="switch on" aria-label="Bật bộ nhớ đệm"></button></div></section><section class="setting-card"><h3>Đăng nhập & phiên làm việc</h3><p>Bảo vệ khu vực quản trị và theo dõi các phiên hoạt động.</p><div class="setting-line"><span>Bắt buộc OTP cho quản trị viên</span><button class="switch on" aria-label="Bắt buộc OTP"></button></div><div class="setting-line"><span>Thời hạn phiên · 8 giờ</span><button class="row-action" data-action="session-settings">Cấu hình</button></div><div class="setting-line"><span>Ghi nhật ký kiểm tra</span><button class="switch on" aria-label="Ghi nhật ký kiểm tra"></button></div></section><section class="setting-card"><h3>Quy tắc biên tập AI</h3><p>Giảm rủi ro nội dung sai lệch, trùng lặp hoặc không rõ bản quyền.</p><div class="setting-line"><span>Chỉ xuất bản sau khi duyệt</span><button class="switch on" aria-label="Duyệt trước khi đăng"></button></div><div class="setting-line"><span>Không tự bịa giá nông sản</span><button class="switch on" aria-label="Kiểm soát giá"></button></div><div class="setting-line"><span>Bắt buộc ghi nguồn tham khảo</span><button class="switch on" aria-label="Bắt buộc nguồn"></button></div></section><section class="setting-card"><h3>Lịch tự động</h3><p>Cron Trigger theo giờ Việt Nam (UTC+7).</p><div class="setting-line"><span>06:30 · Bản tin sáng</span><button class="switch on" aria-label="Lịch sáng"></button></div><div class="setting-line"><span>11:30 · Cập nhật giữa ngày</span><button class="switch on" aria-label="Lịch trưa"></button></div><div class="setting-line"><span>17:30 · Tổng hợp cuối ngày</span><button class="switch on" aria-label="Lịch tối"></button></div></section></div>`;
+      return `<div class="page-title-row"><div><h1>Cài đặt & bảo mật</h1><div class="page-subtitle">Các cấu hình dưới đây được lưu trên D1.</div></div></div><div class="settings-grid"><section class="setting-card"><h3>Chế độ xuất bản</h3><p>Tự đăng khi có ít nhất hai nguồn RSS khác nhau và số liệu được đối chiếu; nội dung thiếu căn cứ chuyển sang chờ duyệt.</p><form id="publishing-form"><label class="modal-label">Quy trình<select class="field" name="mode"><option value="automatic" ${publishingMode === "automatic" ? "selected" : ""}>Tự đăng sau khi vượt kiểm tra</option><option value="review" ${publishingMode === "review" ? "selected" : ""}>Chờ quản trị viên duyệt</option></select></label><button class="btn btn-small" style="margin-top:12px" type="submit">Lưu chế độ</button></form></section><section class="setting-card"><h3>Đăng nhập quản trị</h3><p>Mật khẩu được băm; mã OTP TOTP được mã hóa trên D1. Phiên đăng nhập hết hạn sau 8 giờ.</p><div class="setting-line"><span>Xác thực hai lớp</span><span class="badge">Authenticator</span></div><div class="setting-line"><span>Giới hạn ứng dụng</span><span class="badge">Cloudflare Free</span></div></section><section class="setting-card"><h3>Agent & chi phí</h3><p>Dùng Workers AI Free (10.000 Neurons/ngày), giới hạn 6 lượt AI/ngày và tối đa 2 bài mỗi lần chạy. Trên gói Free, khi hết hạn mức, yêu cầu AI sẽ thất bại. Không nâng gói Workers Paid nếu cần tránh phí vượt hạn mức.</p><div class="setting-line"><span>Mô hình</span><span class="muted">Llama 3.2 3B · Workers AI</span></div><div class="setting-line"><span>Lịch (giờ Việt Nam)</span><span class="muted">06:30 · 11:30 · 17:30</span></div></section><section class="setting-card"><h3>Ảnh bài viết</h3><p>Ảnh có thể tải lên R2 khi bucket được cấu hình. Bản tự động không sao chép ảnh từ nguồn RSS.</p><div class="setting-line"><span>Giới hạn ảnh tải lên</span><span class="muted">5 MB/tệp · tổng 1 GB</span></div></section></div>`;
     }
-    const pageTitle = { overview: "Tổng quan", articles: "Bài viết", agents: "AI Agents", sources: "Nguồn tin", admins: "Quản trị viên", settings: "Cài đặt" };
+    function agentResourcesPage() {
+      const { settings, usage, runs } = agentResources;
+      const aiPercent = settings.maxAiCallsDaily
+        ? Math.min(100, Math.round(usage.aiCallsToday / settings.maxAiCallsDaily * 100))
+        : 0;
+      const mediaPercent = Math.min(100, Math.round(usage.mediaUsedBytes / usage.mediaLimitBytes * 100));
+      const mediaUsedMb = (usage.mediaUsedBytes / 1_048_576).toFixed(1);
+      return `<div class="page-title-row"><div><h1>Tài nguyên Agent</h1><div class="page-subtitle">Theo dõi mức sử dụng và giới hạn để kiểm soát hoạt động, chi phí.</div></div><span class="badge ${settings.enabled ? "" : "badge-draft"}">${settings.enabled ? "Agent đang chạy" : "Agent đang tạm dừng"}</span></div><div class="stats-grid resource-stats"><div class="stat-card"><div class="stat-top"><span>Lượt AI hôm nay · UTC</span><span class="stat-icon">${icons.bot}</span></div><div class="stat-number">${usage.aiCallsToday} / ${settings.maxAiCallsDaily}</div><div class="resource-meter"><span style="width:${aiPercent}%"></span></div><div class="stat-trend">Lượt gọi do ứng dụng theo dõi</div></div><div class="stat-card"><div class="stat-top"><span>Bài tối đa mỗi lần chạy</span><span class="stat-icon">${icons.file}</span></div><div class="stat-number">${settings.maxArticlesPerRun}</div><div class="stat-trend">Giới hạn kỹ thuật: 2 bài/lần</div></div><div class="stat-card"><div class="stat-top"><span>Nguồn RSS đang bật</span><span class="stat-icon">${icons.rss}</span></div><div class="stat-number">${usage.enabledSources}</div><div class="stat-trend">Tối đa 12 nguồn được đọc mỗi lượt</div></div><div class="stat-card"><div class="stat-top"><span>Thư viện ảnh R2</span><span class="stat-icon">${icons.chart}</span></div><div class="stat-number">${mediaUsedMb} MB</div><div class="resource-meter"><span style="width:${mediaPercent}%"></span></div><div class="stat-trend">Trong giới hạn ứng dụng 1 GB</div></div></div><section class="setting-card resource-control-card"><h3>Kiểm soát mức sử dụng</h3><p>Giới hạn AI áp dụng cho toàn hệ thống mỗi ngày UTC; đặt 0 để ngừng gọi AI. Tạm dừng agent sẽ ngăn cả lịch tự động lẫn chạy thủ công.</p><form id="agent-resources-form" class="resource-controls"><label class="resource-toggle"><input type="checkbox" name="enabled" value="true" ${settings.enabled ? "checked" : ""} ${currentAdmin?.role === "owner" ? "" : "disabled"}><span><strong>Bật quy trình agent</strong><small>Bật/tạm dừng lịch tự động và chạy thủ công</small></span></label><label class="modal-label">Lượt gọi AI tối đa mỗi ngày<select class="field" name="maxAiCallsDaily" ${currentAdmin?.role === "owner" ? "" : "disabled"}>${Array.from({ length: 7 }, (_, i) => `<option value="${i}" ${settings.maxAiCallsDaily === i ? "selected" : ""}>${i} lượt/ngày</option>`).join("")}</select></label><label class="modal-label">Bài tối đa mỗi lần chạy<select class="field" name="maxArticlesPerRun" ${currentAdmin?.role === "owner" ? "" : "disabled"}>${[1, 2].map(value => `<option value="${value}" ${settings.maxArticlesPerRun === value ? "selected" : ""}>${value} bài/lần</option>`).join("")}</select></label>${currentAdmin?.role === "owner" ? `<button class="btn btn-small" type="submit">Lưu giới hạn</button>` : `<span class="muted">Chỉ chủ sở hữu được thay đổi giới hạn.</span>`}</form></section><div class="security-banner">${icons.shield}<div><strong>Giám sát hạn mức thực tế</strong><p>Bảng này đếm lượt gọi AI và dung lượng ảnh do ứng dụng quản lý; không đọc trực tiếp Neurons hay tổng mức dùng chung tài khoản Cloudflare. Hãy theo dõi trang Usage & Billing trong Cloudflare để tránh vượt hạn mức gói.</p></div></div><section class="panel"><div class="panel-head"><h2>Hoạt động gần đây</h2><span class="muted">20 lần chạy gần nhất · lưu trên D1</span></div>${runs.length ? runs.map(run => `<div class="source-row"><div><div class="source-name">${safe(run.trigger_type === "cron" ? "Lịch tự động" : "Chạy thủ công")} · ${safe(run.status)}</div><div class="source-url">${safe(run.started_at)} · ${safe(run.message)} · ${run.generated} bài tạo, ${run.published} bài đăng</div></div><span class="badge ${run.status === "failed" ? "badge-draft" : run.status === "partial" ? "badge-review" : ""}">${safe(run.status)}</span></div>`).join("") : `<div class="empty-state">Chưa có hoạt động nào được ghi nhận.</div>`}</section>`;
+    }
+    const pageTitle = { overview: "Tổng quan", articles: "Bài viết", agents: "AI Agents", resources: "Tài nguyên Agent", sources: "Nguồn tin", admins: "Quản trị viên", settings: "Cài đặt" };
     function renderAdmin() {
-      const content = { overview: overviewPage, articles: articlesPage, agents: agentsPage, sources: sourcesPage, admins: adminsPage, settings: settingsPage }[adminPage]();
+      const content = { overview: overviewPage, articles: articlesPage, agents: agentsPage, resources: agentResourcesPage, sources: sourcesPage, admins: adminsPage, settings: settingsPage }[adminPage]?.() || overviewPage();
       return `<div class="admin-shell">${adminTop()}<div class="admin-layout">${sidebar()}<main class="admin-main" data-admin-content>${content}</main></div></div>`;
     }
     function renderLogin() {
       const otp = loginStep === "otp";
-      return `<main class="login-screen"><section class="login-visual">${brand(true)}<div class="login-quote"><span class="eyebrow" style="color:#dce98c">Quản trị hệ thống</span><h1>Gìn giữ chất lượng,<br>kết nối mùa màng.</h1><p>Nền tảng điều hành nội dung nông sản miền Tây — nơi công nghệ hỗ trợ, con người quyết định điều gì xứng đáng được xuất bản.</p></div></section><section class="login-panel"><form class="login-box" id="login-form"><span class="eyebrow">${otp ? "XÁC MINH 2 LỚP · BƯỚC 2/2" : "KHU VỰC QUẢN TRỊ"}</span><h2>${otp ? "Xác minh danh tính" : "Chào mừng trở lại"}</h2><p>${otp ? "Nhập mã OTP 6 chữ số từ ứng dụng xác thực hoặc email quản trị đã đăng ký." : "Đăng nhập an toàn để quản lý bài viết, nguồn tin và các agent."}</p>${otp ? `<div class="login-field"><label for="otp">Mã xác minh OTP</label><input class="field otp-input" id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required></div><button class="btn login-submit" type="submit">Xác minh & đăng nhập ${icons.arrow}</button><div class="demo-note">Bản mẫu chỉ mô phỏng giao diện OTP, không xác minh mã thật và không bảo vệ tài khoản.</div><button class="back-link" type="button" data-action="login-back">← Quay lại đăng nhập</button>` : `<div class="login-field"><label for="email">Email quản trị</label><input class="field" id="email" name="email" type="email" autocomplete="username" placeholder="ten@xoaicathoaloc.vn" required></div><div class="login-field"><label for="password">Mật khẩu</label><input class="field" id="password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required></div><button class="btn login-submit" type="submit">Tiếp tục với OTP ${icons.arrow}</button><div class="demo-note">Bản mẫu chưa kết nối xác thực máy chủ/OTP. Không nhập mật khẩu thật.</div><button class="back-link" type="button" data-action="home">← Quay lại trang tin</button>`}</form></section></main>`;
+      return `<main class="login-screen"><section class="login-visual">${brand(true)}<div class="login-quote"><span class="eyebrow" style="color:#dce98c">Quản trị hệ thống</span><h1>Gìn giữ chất lượng,<br>kết nối mùa màng.</h1><p>Nền tảng điều hành nội dung nông sản miền Tây — bảo mật bằng mật khẩu và Authenticator OTP.</p></div></section><section class="login-panel"><form class="login-box" id="login-form"><span class="eyebrow">${otp ? "XÁC MINH 2 LỚP · BƯỚC 2/2" : "KHU VỰC QUẢN TRỊ"}</span><h2>${otp ? "Xác minh danh tính" : "Chào mừng trở lại"}</h2><p>${otp ? "Nhập mã 6 chữ số trong ứng dụng Authenticator." : "Đăng nhập an toàn để quản lý bài viết, nguồn tin và agent."}</p>${otp ? `<div class="login-field"><label for="otp">Mã Authenticator</label><input class="field otp-input" id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required></div><label class="remember-device"><input type="checkbox" name="rememberDevice" value="true"> Ghi nhớ thiết bị này trong 30 ngày</label><p class="remember-note">Chỉ chọn trên thiết bị cá nhân đáng tin cậy.</p><button class="btn login-submit" type="submit">Xác minh & đăng nhập ${icons.arrow}</button><button class="back-link" type="button" data-action="login-back">← Quay lại đăng nhập</button>` : `<div class="login-field"><label for="email">Email quản trị</label><input class="field" id="email" name="email" type="email" autocomplete="username" placeholder="ten@xoaicathoaloc.vn" required></div><div class="login-field"><label for="password">Mật khẩu</label><input class="field" id="password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required></div><button class="btn login-submit" type="submit">Tiếp tục với OTP ${icons.arrow}</button><div class="demo-note">Cần mật khẩu đã tạo khi khởi tạo tài khoản. Không gửi mật khẩu qua email.</div>${!ownerExists ? `<button class="back-link" type="button" data-action="setup-owner">Thiết lập quản trị viên đầu tiên</button>` : ""}<button class="back-link" type="button" data-action="home">← Quay lại trang tin</button>`}</form></section></main>`;
+    }
+    function renderSetup() {
+      if (setupEnrollment) {
+        return `<main class="login-screen"><section class="login-visual">${brand(true)}<div class="login-quote"><span class="eyebrow" style="color:#dce98c">Bảo vệ tài khoản</span><h1>Kích hoạt<br>xác thực OTP.</h1><p>Thêm khóa riêng này vào ứng dụng Authenticator. Mỗi mã chỉ dùng trong một khoảng thời gian ngắn.</p></div></section><section class="login-panel"><form class="login-box" id="confirm-setup-form"><span class="eyebrow">THIẾT LẬP OTP</span><h2>Thêm Authenticator</h2><p>Mở Google Authenticator, Microsoft Authenticator hoặc ứng dụng TOTP tương thích; thêm tài khoản bằng khóa thiết lập bên dưới.</p><div class="login-field"><label>Khóa thiết lập riêng</label><input class="field" readonly value="${safe(setupEnrollment.secret)}"><button class="row-action" type="button" data-action="copy-secret">Sao chép khóa</button></div><div class="login-field"><label for="setup-code">Mã 6 chữ số</label><input class="field otp-input" id="setup-code" name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required></div><button class="btn login-submit" type="submit">Xác nhận OTP ${icons.arrow}</button><button class="back-link" type="button" data-action="cancel-setup">Hủy thiết lập</button></form></section></main>`;
+      }
+      const isInvite = Boolean(inviteToken);
+      return `<main class="login-screen"><section class="login-visual">${brand(true)}<div class="login-quote"><span class="eyebrow" style="color:#dce98c">Thiết lập quản trị</span><h1>Tạo tài khoản<br>đầu tiên.</h1><p>Mật khẩu và Authenticator OTP được xác minh ở máy chủ; khóa thiết lập chỉ dùng một lần.</p></div></section><section class="login-panel"><form class="login-box" id="setup-form"><span class="eyebrow">${isInvite ? "KÍCH HOẠT LỜI MỜI" : "KHỞI TẠO CHỦ SỞ HỮU"}</span><h2>${isInvite ? "Hoàn tất tài khoản" : "Tạo quản trị viên"}</h2><p>${isInvite ? "Tạo mật khẩu cho tài khoản được mời, sau đó bật OTP." : "Nhập mã SETUP_TOKEN đã cấu hình riêng trên Cloudflare. Chỉ tài khoản này có quyền chủ sở hữu."}</p>${!isInvite ? `<div class="login-field"><label for="setup-token">Mã thiết lập</label><input class="field" id="setup-token" name="setupToken" type="password" autocomplete="off" required></div>` : ""}<div class="login-field"><label for="setup-name">Tên hiển thị</label><input class="field" id="setup-name" name="displayName" maxlength="100" required></div>${!isInvite ? `<div class="login-field"><label for="setup-email">Email quản trị</label><input class="field" id="setup-email" name="email" type="email" required></div>` : ""}<div class="login-field"><label for="setup-password">Mật khẩu mới</label><input class="field" id="setup-password" name="password" type="password" minlength="14" maxlength="128" autocomplete="new-password" required></div><div class="login-field"><label for="setup-password-confirm">Nhập lại mật khẩu</label><input class="field" id="setup-password-confirm" name="passwordConfirm" type="password" minlength="14" maxlength="128" autocomplete="new-password" required></div><button class="btn login-submit" type="submit">Tiếp tục ${icons.arrow}</button><button class="back-link" type="button" data-action="cancel-setup">← Quay lại đăng nhập</button></form></section></main>`;
     }
     function render() {
       const app = document.getElementById("app");
-      app.innerHTML = activeView === "home" ? renderHome() : activeView === "login" ? renderLogin() : renderAdmin();
+      app.innerHTML = activeView === "home" ? renderHome() : activeView === "login" ? renderLogin() : activeView === "setup" ? renderSetup() : renderAdmin();
     }
     function toast(message) {
       const root = document.getElementById("toast-root");
@@ -445,65 +584,256 @@
     function showModal(title, body, submitLabel = "Lưu") {
       document.getElementById("modal-root").innerHTML = `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-label="${safe(title)}"><div class="modal-head"><h2>${safe(title)}</h2><button class="icon-btn" data-action="close-modal" aria-label="Đóng">${icons.close}</button></div><form id="modal-form"><div class="modal-body">${body}</div><div class="modal-foot"><button class="btn btn-outline btn-small" type="button" data-action="close-modal">Hủy</button><button class="btn btn-small" type="submit">${safe(submitLabel)}</button></div></form></section></div>`;
     }
-    function enterAdmin() { activeView = "admin"; adminPage = "overview"; render(); window.scrollTo(0,0); }
-    document.addEventListener("click", event => {
+    async function refreshAdminData() {
+      const [overview, articlesData, sourcesData, runsData, settingsData, resourcesData] = await Promise.all([
+        api("/api/admin/overview"),
+        api("/api/admin/articles"),
+        api("/api/admin/sources"),
+        api("/api/admin/runs"),
+        api("/api/admin/settings/publishing"),
+        api("/api/admin/agent/resources")
+      ]);
+      adminStats = overview.counts;
+      adminArticles = articlesData;
+      adminSources = sourcesData;
+      adminRuns = runsData;
+      publishingMode = settingsData.mode;
+      agentResources = resourcesData;
+      if (currentAdmin?.role === "owner") adminUsers = await api("/api/admin/admins");
+    }
+    async function enterAdmin() {
+      currentAdmin = await api("/api/admin/me");
+      await refreshAdminData();
+      activeView = "admin";
+      adminPage = "overview";
+      render();
+      window.scrollTo(0, 0);
+    }
+    document.addEventListener("click", async event => {
       const pageButton = event.target.closest("[data-page]");
-      if (pageButton) { adminPage = pageButton.dataset.page; render(); return; }
+      if (pageButton) {
+        adminPage = pageButton.dataset.page;
+        try {
+          await refreshAdminData();
+          render();
+        } catch (error) { toast(error.message); }
+        return;
+      }
       const actionEl = event.target.closest("[data-action]");
       if (!actionEl) return;
+      if (actionEl.tagName === "A") event.preventDefault();
       const action = actionEl.dataset.action;
-      if (action === "home" || action === "view-site") { activeView = "home"; render(); window.scrollTo(0,0); }
-      else if (action === "login") { activeView = "login"; loginStep = "credentials"; render(); window.scrollTo(0,0); }
-      else if (action === "login-back") { loginStep = "credentials"; render(); }
-      else if (action === "logout") { activeView = "home"; render(); toast("Bạn đã đăng xuất khỏi bản xem trước quản trị."); }
-      else if (action === "menu") document.getElementById("site-nav").classList.toggle("open");
-      else if (action === "close-modal") { if (event.target.closest(".modal") && !event.target.closest("[data-action='close-modal']")) return; document.getElementById("modal-root").innerHTML = ""; }
-      else if (action === "run-agent") toast(`Đã gửi yêu cầu chạy thử${actionEl.dataset.agent ? " · " + actionEl.dataset.agent : ""}. Cần kết nối Worker/Cron để chạy thực tế.`);
-      else if (action === "review") showModal("Kiểm duyệt bài viết", `<div class="security-banner">${icons.shield}<div><strong>${safe(actionEl.dataset.title || "Bài viết")}</strong><p>Kiểm tra nội dung, số liệu giá và nguồn gốc trước khi xuất bản.</p></div></div><label class="modal-label">Nguồn tham khảo<input class="field" value="https://example.vn/tin-nong-san" type="url"></label><label class="modal-label">Ghi chú biên tập<textarea class="field" placeholder="Ghi chú cho tác giả hoặc agent…"></textarea></label><div class="setting-line"><span>Đã kiểm tra nguồn và số liệu</span><button type="button" class="switch on"></button></div>`, "Lưu bản duyệt");
-      else if (action === "new-article") showModal("Tạo bài viết", `<label class="modal-label">Tiêu đề<input class="field" placeholder="Nhập tiêu đề bài viết"></label><label class="modal-label">Chuyên mục<select class="field"><option>Giá nông sản</option><option>Kỹ thuật canh tác</option><option>Thị trường</option></select></label><label class="modal-label">Tóm tắt<textarea class="field" placeholder="Đoạn mở bài (sapo), 150–160 ký tự"></textarea></label><div class="demo-note">Bài viết tạo trong bản mẫu chỉ để minh họa giao diện; khi triển khai thật, nội dung sẽ được lưu vào D1 và hình ảnh vào R2.</div>`);
-      else if (action === "invite-admin") showModal("Mời quản trị viên", `<label class="modal-label">Email công việc<input class="field" type="email" placeholder="ten@xoaicathoaloc.vn" required></label><label class="modal-label">Vai trò<select class="field"><option>Biên tập viên</option><option>Kiểm duyệt</option><option>Quản trị viên cấp cao</option></select></label><div class="demo-note">Người được mời cần xác minh email và thiết lập OTP trước khi được cấp quyền.</div>`, "Gửi lời mời");
-      else if (action === "edit-admin") showModal("Phân quyền quản trị viên", `<div class="admin-person"><span class="admin-avatar">QL</span><span class="person-info"><span class="person-name">${safe(actionEl.dataset.name)}</span><span class="person-email">Vai trò và quyền truy cập</span></span></div><label class="modal-label">Vai trò<select class="field"><option>Biên tập viên</option><option>Kiểm duyệt</option><option>Quản trị viên cấp cao</option></select></label><div class="setting-line"><span>Quản lý nguồn RSS</span><button type="button" class="switch"></button></div><div class="setting-line"><span>Duyệt và xuất bản bài viết</span><button type="button" class="switch on"></button></div><div class="setting-line"><span>Quản lý người dùng</span><button type="button" class="switch"></button></div>`, "Cập nhật quyền");
-      else if (action === "edit-role") showModal(`Quyền vai trò · ${actionEl.dataset.role}`, `<div class="setting-line"><span>Xem bảng điều khiển và nhật ký</span><button type="button" class="switch on"></button></div><div class="setting-line"><span>Tạo và chỉnh sửa bản nháp</span><button type="button" class="switch on"></button></div><div class="setting-line"><span>Xuất bản nội dung</span><button type="button" class="switch"></button></div><div class="setting-line"><span>Quản lý tài khoản và cấu hình</span><button type="button" class="switch"></button></div>`, "Lưu quyền");
-      else if (action === "add-source") showModal("Thêm nguồn tin", `<label class="modal-label">Tên nguồn<input class="field" placeholder="Tên báo hoặc cổng thông tin" required></label><label class="modal-label">URL RSS / trang tin<input class="field" type="url" placeholder="https://example.vn/rss" required></label><label class="modal-label">Chuyên mục theo dõi<select class="field"><option>Giá nông sản</option><option>Kỹ thuật canh tác</option><option>Thị trường xuất khẩu</option></select></label>`, "Kiểm tra & thêm");
-      else if (action === "add-agent") showModal("Thêm agent vào quy trình", `<label class="modal-label">Tên agent<input class="field" placeholder="Ví dụ: Kiểm tra chất lượng ảnh"></label><label class="modal-label">Nhiệm vụ<textarea class="field" placeholder="Mô tả đầu vào, đầu ra và điều kiện dừng"></textarea></label><label class="modal-label">Vị trí trong quy trình<select class="field"><option>Sau thu thập nguồn</option><option>Sau biên tập AI</option><option>Trước xuất bản</option></select></label><div class="demo-note">Agent cần được triển khai thành Cloudflare Worker và cấp quyền tối thiểu trước khi bật chạy.</div>`);
-      else if (action === "configure-agent") showModal("Cấu hình kiểm chứng nội dung", `<label class="modal-label">Ngưỡng phù hợp (%)<input class="field" type="number" value="75" min="0" max="100"></label><label class="modal-label">Từ khóa bắt buộc<textarea class="field">xoài Cát Hòa Lộc, nguồn tham khảo, thời điểm cập nhật giá</textarea></label><div class="setting-line"><span>Chặn xuất bản nếu thiếu nguồn</span><button type="button" class="switch on"></button></div>`, "Lưu cấu hình");
-      else if (action === "source-toggle") { actionEl.textContent = actionEl.textContent.trim() === "Tạm dừng" ? "Bật lại" : "Tạm dừng"; const badge = actionEl.parentElement.querySelector(".badge"); badge.textContent = actionEl.textContent.trim() === "Bật lại" ? "Tạm dừng" : "Đang theo dõi"; badge.classList.toggle("badge-draft"); }
-      else if (action === "save-settings") toast("Cấu hình bản mẫu đã cập nhật trên giao diện. Chưa kết nối lưu trữ máy chủ.");
-      else if (action === "session-settings") showModal("Thời hạn phiên đăng nhập", `<label class="modal-label">Tự động đăng xuất sau<select class="field"><option>4 giờ</option><option selected>8 giờ</option><option>12 giờ</option></select></label><p class="muted" style="font-size:10px">Tự động đăng xuất khi phiên không hoạt động; thu hồi phiên khi đổi mật khẩu hoặc gỡ quyền truy cập.</p>`);
-      else if (action === "notifications") toast("Bạn không có thông báo mới.");
-      else if (action === "sources-info") toast("Nguồn tin phải được trích dẫn ở cuối mỗi bài viết.");
-      else if (action === "all-articles") toast("Bản xem trước hiện có 3 bài viết mẫu.");
-      else if (action === "article") showModal("Bài viết mẫu", `<p style="color:#68756b;font-size:11px;line-height:1.7">${safe(articles[Number(actionEl.dataset.index)]?.summary || "")}</p><div class="security-banner">${icons.shield}<div><strong>Nguồn tham khảo</strong><p>Bài viết chính thức cần hiển thị tên nguồn và liên kết tham khảo ở cuối nội dung.</p></div></div>`, "Đóng");
-      else if (action === "filter") {
-        const filter = actionEl.dataset.filter;
-        document.querySelectorAll(".filter-btn").forEach(button => button.style.background = button === actionEl ? "#eaf2e9" : "white");
-        document.querySelectorAll("#article-rows tr").forEach(row => row.classList.toggle("hidden", filter !== "Tất cả" && !row.cells[2].textContent.includes(filter)));
-        toast(`Đang lọc: ${filter} (dữ liệu mẫu)`);
-      }
+      try {
+        if (action === "home" || action === "view-site") { activeView = "home"; render(); window.scrollTo(0, 0); }
+        else if (action === "login") { activeView = "login"; loginStep = "credentials"; render(); window.scrollTo(0, 0); }
+        else if (action === "setup-owner") { activeView = "setup"; setupEnrollment = null; render(); }
+        else if (action === "cancel-setup") { setupEnrollment = null; activeView = "login"; history.replaceState(null, "", window.location.pathname); render(); }
+        else if (action === "login-back") { loginStep = "credentials"; authChallenge = ""; render(); }
+        else if (action === "logout") {
+          await api("/api/auth/logout", sendJson("POST", {}));
+          currentAdmin = null; activeView = "home"; render(); toast("Đã đăng xuất an toàn.");
+        }
+        else if (action === "menu") document.getElementById("site-nav").classList.toggle("open");
+        else if (action === "close-modal") {
+          if (actionEl.classList.contains("modal-backdrop") && event.target !== actionEl) return;
+          document.getElementById("modal-root").innerHTML = "";
+        }
+        else if (action === "run-agent") {
+          const run = await api("/api/admin/agent/run", sendJson("POST", {}));
+          toast(`Agent đã bắt đầu${actionEl.dataset.agent ? ` · ${actionEl.dataset.agent}` : ""}. Mã chạy: ${run.id.slice(0, 8)}.`);
+          adminPage = "agents";
+          setTimeout(async () => { try { await refreshAdminData(); if (activeView === "admin") render(); } catch (error) { toast(error.message); } }, 2500);
+        }
+        else if (action === "review") {
+          const article = adminArticles.find(item => item.id === actionEl.dataset.id);
+          if (!article) throw new Error("Không tìm thấy bài viết.");
+          const body = `<div class="security-banner">${icons.shield}<div><strong>${safe(article.title)}</strong><p>${safe(article.category)} · ${article.source_count} nguồn tham khảo · ${safe(article.status)}</p></div></div><p style="white-space:pre-wrap;color:#68756b;font-size:14px;line-height:1.7">${safe(article.body)}</p>${article.status !== "published" ? `<div class="demo-note">Bài chỉ được đăng nếu có ít nhất một nguồn đã lưu trong hệ thống.</div>` : `<span class="badge">Đã xuất bản</span>`}`;
+          const canPublish = ["owner", "reviewer"].includes(currentAdmin?.role) && article.status !== "published" && article.source_count > 0;
+          showModal("Nội dung bài viết", body, canPublish ? "Xuất bản" : "Đóng");
+          const form = document.getElementById("modal-form");
+          form.dataset.kind = canPublish ? "publish" : "close";
+          form.dataset.id = article.id;
+        }
+        else if (action === "new-article") {
+          showModal("Tạo bài viết", `<label class="modal-label">Tiêu đề<input class="field" name="title" maxlength="180" required></label><label class="modal-label">Chuyên mục<select class="field" name="category"><option>Giá nông sản</option><option>Kỹ thuật canh tác</option><option>Thị trường</option><option>Sau thu hoạch</option></select></label><label class="modal-label">Tóm tắt<textarea class="field" name="summary" minlength="20" maxlength="400" required></textarea></label><label class="modal-label">Nội dung<textarea class="field" name="body" minlength="100" maxlength="5000" required></textarea></label><label class="modal-label">Tên nguồn tham khảo<input class="field" name="sourceTitle" maxlength="160" required></label><label class="modal-label">Liên kết nguồn HTTPS<input class="field" name="sourceUrl" type="url" required></label><label class="modal-label">Ảnh được phép sử dụng (tối đa 5 MB)<input class="field" name="image" type="file" accept="image/jpeg,image/png,image/webp"></label>`, "Lưu bản nháp");
+          document.getElementById("modal-form").dataset.kind = "create-article";
+        }
+        else if (action === "invite-admin") showModal("Mời quản trị viên", `<label class="modal-label">Tên hiển thị<input class="field" name="displayName" maxlength="100" required></label><label class="modal-label">Email<input class="field" name="email" type="email" required></label><label class="modal-label">Vai trò<select class="field" name="role"><option value="editor">Biên tập viên</option><option value="reviewer">Kiểm duyệt</option></select></label><div class="demo-note">Liên kết mời dùng một lần, hết hạn sau 48 giờ. Chia sẻ riêng cho người nhận.</div>`, "Tạo lời mời");
+        else if (action === "edit-admin") showModal("Phân quyền quản trị viên", `<label class="modal-label">Vai trò<select class="field" name="role"><option value="editor" ${actionEl.dataset.role === "editor" ? "selected" : ""}>Biên tập viên</option><option value="reviewer" ${actionEl.dataset.role === "reviewer" ? "selected" : ""}>Kiểm duyệt</option></select></label>`, "Cập nhật quyền");
+        else if (action === "remove-admin") {
+          if (!window.confirm("Gỡ tài khoản này khỏi hệ thống? Các phiên đăng nhập của họ sẽ mất hiệu lực.")) return;
+          await api(`/api/admin/admins/${encodeURIComponent(actionEl.dataset.id)}`, { method: "DELETE" });
+          await refreshAdminData(); render(); toast("Đã gỡ quản trị viên.");
+        }
+        else if (action === "add-source") showModal("Thêm nguồn RSS", `<label class="modal-label">Tên nguồn<input class="field" name="name" maxlength="120" required></label><label class="modal-label">URL RSS<input class="field" name="feedUrl" type="url" placeholder="https://example.vn/rss.xml" required></label><label class="modal-label">Chuyên mục<select class="field" name="category"><option>Giá nông sản</option><option>Kỹ thuật canh tác</option><option>Thị trường xuất khẩu</option><option>Sau thu hoạch</option></select></label><div class="demo-note">Chỉ dùng URL RSS HTTPS công khai; hệ thống không tải toàn văn bài báo hoặc ảnh từ nguồn.</div>`, "Kiểm tra & thêm");
+        else if (action === "source-toggle") {
+          const enabled = actionEl.dataset.enabled !== "true";
+          await api(`/api/admin/sources/${encodeURIComponent(actionEl.dataset.id)}`, sendJson("PATCH", { enabled }));
+          await refreshAdminData(); render(); toast(enabled ? "Đã bật nguồn RSS." : "Đã tạm dừng nguồn RSS.");
+        }
+        else if (action === "notifications") toast("Chưa có thông báo mới.");
+        else if (action === "sources-info") toast("Mỗi bài viết sẽ hiển thị liên kết nguồn tham khảo.");
+        else if (action === "article") {
+          const article = articles[Number(actionEl.dataset.index)];
+          if (!article) throw new Error("Không tìm thấy bài viết.");
+          const sources = (article.sources || []).map(source => `<li><a href="${safe(source.url)}" target="_blank" rel="noopener noreferrer">${safe(source.title)}</a></li>`).join("");
+          const content = `<p style="white-space:pre-wrap;color:#68756b;font-size:14px;line-height:1.7">${safe(article.body || article.summary)}</p><div class="security-banner">${icons.shield}<div><strong>Nguồn tham khảo</strong><ul>${sources || "<li>Chưa có nguồn được lưu.</li>"}</ul></div></div>`;
+          showModal(article.title, content, "Đóng");
+          document.getElementById("modal-form").dataset.kind = "close";
+        }
+        else if (action === "filter") {
+          const filter = actionEl.dataset.filter;
+          document.querySelectorAll(".filter-btn").forEach(button => button.style.background = button === actionEl ? "#eaf2e9" : "white");
+          document.querySelectorAll("#article-rows tr").forEach(row => row.classList.toggle("hidden", filter !== "Tất cả" && !row.cells[2].textContent.includes(filter)));
+        }
+        else if (action === "copy-secret") {
+          await navigator.clipboard.writeText(setupEnrollment?.secret || "");
+          toast("Đã sao chép khóa OTP. Hãy lưu riêng và không chia sẻ.");
+        }
+        else if (action === "copy-invite") {
+          const field = document.querySelector("#modal-form input[readonly]");
+          if (!field) throw new Error("Không tìm thấy liên kết lời mời.");
+          await navigator.clipboard.writeText(field.value);
+          toast("Đã sao chép liên kết mời. Hãy gửi riêng cho người nhận.");
+        }
+      } catch (error) { toast(error.message); }
     });
-    document.addEventListener("submit", event => {
-      if (event.target.id === "login-form") {
-        event.preventDefault();
-        if (loginStep === "credentials") { loginStep = "otp"; render(); document.getElementById("otp")?.focus(); }
-        else { enterAdmin(); toast("Đã vào bảng điều khiển bản mẫu. Khi triển khai thật, OTP phải được xác minh ở phía máy chủ."); }
-      } else if (event.target.id === "modal-form") {
-        event.preventDefault(); document.getElementById("modal-root").innerHTML = ""; toast("Đã ghi nhận thao tác trong bản mẫu; dữ liệu chưa được lưu lên máy chủ.");
-      } else if (event.target.id === "subscribe-form") {
-        event.preventDefault(); event.target.reset(); toast("Cảm ơn bạn! Form đăng ký sẽ hoạt động sau khi kết nối API.");
-      }
+    document.addEventListener("submit", async event => {
+      const form = event.target;
+      if (!["login-form", "setup-form", "confirm-setup-form", "modal-form", "publishing-form", "agent-resources-form", "subscribe-form"].includes(form.id)) return;
+      event.preventDefault();
+      const values = Object.fromEntries(new FormData(form).entries());
+      try {
+        if (form.id === "login-form") {
+          if (loginStep === "credentials") {
+            const result = await api("/api/auth/login", sendJson("POST", { email: values.email, password: values.password }));
+            if (result.authenticated) {
+              await enterAdmin();
+              toast("Đăng nhập thành công trên thiết bị đã ghi nhớ.");
+            } else {
+              authChallenge = result.challengeToken;
+              loginStep = "otp";
+              render();
+              document.getElementById("otp")?.focus();
+            }
+          } else {
+            await api("/api/auth/totp", sendJson("POST", {
+              challengeToken: authChallenge,
+              code: values.otp,
+              rememberDevice: values.rememberDevice === "true"
+            }));
+            authChallenge = "";
+            await enterAdmin();
+            toast("Đăng nhập thành công.");
+          }
+        } else if (form.id === "setup-form") {
+          if (values.password !== values.passwordConfirm) throw new Error("Mật khẩu nhập lại không khớp.");
+          let result;
+          if (inviteToken) {
+            result = await api("/api/setup/invitation", sendJson("POST", { inviteToken, password: values.password }));
+            setupEnrollment = { email: result.email, secret: result.secret };
+          } else {
+            result = await api("/api/setup/admin", {
+              ...sendJson("POST", { email: values.email, displayName: values.displayName, password: values.password }),
+              headers: { "x-setup-token": values.setupToken }
+            });
+            setupEnrollment = { email: values.email, secret: result.secret };
+          }
+          activeView = "setup";
+          render();
+        } else if (form.id === "confirm-setup-form") {
+          await api("/api/setup/confirm", sendJson("POST", { email: setupEnrollment.email, code: values.code }));
+          setupEnrollment = null;
+          activeView = "login";
+          history.replaceState(null, "", window.location.pathname);
+          await loadHealth();
+          render();
+          toast("Đã bật OTP. Hãy đăng nhập bằng mật khẩu và Authenticator.");
+        } else if (form.id === "publishing-form") {
+          const result = await api("/api/admin/settings/publishing", sendJson("PUT", { mode: values.mode }));
+          publishingMode = result.mode;
+          toast("Đã lưu chế độ xuất bản.");
+          render();
+        } else if (form.id === "agent-resources-form") {
+          await api("/api/admin/agent/resources", sendJson("PUT", {
+            enabled: values.enabled === "true",
+            maxAiCallsDaily: Number(values.maxAiCallsDaily),
+            maxArticlesPerRun: Number(values.maxArticlesPerRun)
+          }));
+          await refreshAdminData();
+          render();
+          toast("Đã lưu giới hạn tài nguyên agent.");
+        } else if (form.id === "modal-form") {
+          if (form.dataset.kind === "close") {
+            document.getElementById("modal-root").innerHTML = "";
+          } else if (form.dataset.kind === "publish") {
+            await api(`/api/admin/articles/${encodeURIComponent(form.dataset.id)}/publish`, sendJson("POST", {}));
+            document.getElementById("modal-root").innerHTML = "";
+            await refreshAdminData(); render(); toast("Bài viết đã xuất bản.");
+          } else if (form.dataset.kind === "create-article") {
+            const imageFile = form.querySelector('[name="image"]')?.files?.[0];
+            let imageUrl = "";
+            if (imageFile) imageUrl = (await uploadMedia(imageFile)).url;
+            const article = { ...values, imageUrl };
+            delete article.image;
+            await api("/api/admin/articles", sendJson("POST", article));
+            document.getElementById("modal-root").innerHTML = "";
+            await refreshAdminData(); render(); toast("Đã lưu bản nháp.");
+          } else if (form.dataset.kind === "add-source") {
+            await api("/api/admin/sources", sendJson("POST", values));
+            document.getElementById("modal-root").innerHTML = "";
+            await refreshAdminData(); render(); toast("Đã thêm nguồn RSS.");
+          } else if (form.dataset.kind === "invite-admin") {
+            const invitation = await api("/api/admin/invitations", sendJson("POST", values));
+            showModal("Liên kết mời dùng một lần", `<p class="muted" style="font-size:13px">Gửi liên kết bảo mật này trực tiếp cho ${safe(invitation.email)}. Liên kết hết hạn sau 48 giờ.</p><label class="modal-label">Liên kết mời<input class="field" readonly value="${safe(invitation.inviteUrl)}"></label><button class="btn btn-outline btn-small" type="button" data-action="copy-invite">Sao chép liên kết</button>`, "Đóng");
+            document.getElementById("modal-form").dataset.kind = "close";
+          } else if (form.dataset.kind === "edit-admin") {
+            await api(`/api/admin/admins/${encodeURIComponent(form.dataset.id)}`, sendJson("PATCH", { role: values.role }));
+            document.getElementById("modal-root").innerHTML = "";
+            await refreshAdminData(); render(); toast("Đã cập nhật vai trò.");
+          }
+        } else if (form.id === "subscribe-form") {
+          form.reset();
+          toast("Đăng ký nhận bản tin sẽ được bật sau khi cấu hình dịch vụ gửi thư.");
+        }
+      } catch (error) { toast(error.message); }
     });
     document.addEventListener("input", event => {
       if (event.target.id === "article-search") {
         const query = event.target.value.toLocaleLowerCase("vi");
         document.querySelectorAll("#article-rows tr").forEach(row => row.classList.toggle("hidden", !row.textContent.toLocaleLowerCase("vi").includes(query)));
       }
-      if (event.target.id === "otp") event.target.value = event.target.value.replace(/\D/g, "").slice(0,6);
+      if (["otp", "setup-code"].includes(event.target.id)) event.target.value = event.target.value.replace(/\D/g, "").slice(0, 6);
     });
     document.addEventListener("click", event => {
-      if (event.target.classList.contains("switch")) event.target.classList.toggle("on");
       if (event.target.classList.contains("modal-backdrop") && event.target.dataset.action === "close-modal") document.getElementById("modal-root").innerHTML = "";
     });
     render();
+    async function loadHealth() {
+      try {
+        const health = await api("/api/health");
+        ownerExists = health.configured.ownerCreated;
+      } catch {
+        ownerExists = true;
+      }
+    }
+    api("/api/articles").then(result => {
+      articles = result;
+      if (activeView === "home") render();
+    }).catch(() => {
+      articles = [];
+    });
+    loadHealth().then(() => { if (activeView === "login") render(); });
+    if (inviteToken) { activeView = "setup"; render(); }
+    if (new URLSearchParams(window.location.search).has("article")) {
+      const slug = new URLSearchParams(window.location.search).get("article");
+      api(`/api/articles/${encodeURIComponent(slug)}`).then(article => {
+        articles = [article, ...articles.filter(existing => existing.slug !== article.slug)];
+        render();
+        showModal(article.title, `<p style="white-space:pre-wrap;color:#68756b;font-size:14px;line-height:1.7">${safe(article.body)}</p>`, "Đóng");
+        document.getElementById("modal-form").dataset.kind = "close";
+      }).catch(() => { history.replaceState(null, "", window.location.pathname); });
+    }
   </script>
 </body>
 </html>

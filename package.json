@@ -3,6 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "dev": "npx --yes wrangler@4.168.0 dev",
+    "deploy": "npm run build && npx --yes wrangler@4.168.0 deploy",
+    "db:local": "npx --yes wrangler@4.168.0 d1 migrations apply xoaicathoaloc-db --local",
+    "db:remote": "npx --yes wrangler@4.168.0 d1 migrations apply xoaicathoaloc-db --remote",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "^4.168.0"
   }
 }
