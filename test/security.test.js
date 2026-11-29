@@ -6,9 +6,11 @@ import {
   extractArticleImage,
   hashPassword,
   json,
+  normalizeArticleTerms,
   parseFeed,
   slugify,
   validateFeedUrl,
+  validatePublicHttpsUrl,
   validatePhoneNumber,
   verifyPassword,
   verifyTotp
@@ -69,6 +71,13 @@ test("extracts HTTPS social preview images from article pages", () => {
   );
 });
 
+test("normalizes article keywords and tags", () => {
+  assert.deepEqual(
+    normalizeArticleTerms(["#Xoài Cát Hòa Lộc", " xoài cát hòa lộc ", "<b>Mùa vụ</b>", 12, "Thị trường"], 3, 40),
+    ["Xoài Cát Hòa Lộc", "Mùa vụ", "Thị trường"]
+  );
+});
+
 test("parses Atom alternate links and skips non-HTTPS links", () => {
   const entries = parseFeed(`<feed>
     <entry><title>Bài hợp lệ</title><link rel="alternate" href="https://news.example.vn/a"/>
@@ -85,6 +94,13 @@ test("rejects insecure or private feed URLs", () => {
   assert.throws(() => validateFeedUrl("http://news.example.vn/rss"));
   assert.throws(() => validateFeedUrl("https://127.0.0.1/rss"));
   assert.equal(validateFeedUrl("https://news.example.vn/rss"), "https://news.example.vn/rss");
+});
+
+test("validates public HTTPS image links", () => {
+  assert.equal(validatePublicHttpsUrl("https://cdn.example.vn/images/mango.jpg", "URL ảnh"), "https://cdn.example.vn/images/mango.jpg");
+  assert.throws(() => validatePublicHttpsUrl("http://cdn.example.vn/image.jpg", "URL ảnh"));
+  assert.throws(() => validatePublicHttpsUrl("https://localhost/image.jpg", "URL ảnh"));
+  assert.throws(() => validatePublicHttpsUrl("https://localhost./image.jpg", "URL ảnh"));
 });
 
 test("validates optional contact phone numbers", () => {

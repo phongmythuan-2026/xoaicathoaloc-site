@@ -221,14 +221,14 @@ export function validatePhoneNumber(value) {
   return phone;
 }
 
-export function validateFeedUrl(value) {
+export function validatePublicHttpsUrl(value, label = "URL") {
   let url;
   try {
     url = new URL(String(value));
   } catch {
-    throw new HttpError(400, "URL nguồn tin không hợp lệ.");
+    throw new HttpError(400, `${label} không hợp lệ.`);
   }
-  const host = url.hostname.toLowerCase();
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
   if (
     url.protocol !== "https:" ||
     url.username ||
@@ -241,9 +241,13 @@ export function validateFeedUrl(value) {
     host.includes(":") ||
     host === "metadata.google.internal"
   ) {
-    throw new HttpError(400, "Nguồn RSS phải là địa chỉ HTTPS công khai.");
+    throw new HttpError(400, `${label} phải là địa chỉ HTTPS công khai.`);
   }
   return url.href;
+}
+
+export function validateFeedUrl(value) {
+  return validatePublicHttpsUrl(value, "Nguồn RSS");
 }
 
 function decodeXmlText(value) {
@@ -338,6 +342,28 @@ export function extractArticleImage(html) {
     }
   }
   return null;
+}
+
+export function normalizeArticleTerms(values, limit, maxLength) {
+  if (!Array.isArray(values)) return [];
+  const seen = new Set();
+  const terms = [];
+  for (const value of values) {
+    if (typeof value !== "string") continue;
+    const term = value
+      .replace(/<[^>]*>/g, " ")
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+      .replace(/^#+/, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, maxLength);
+    const key = term.toLocaleLowerCase("vi");
+    if (term.length < 2 || seen.has(key)) continue;
+    seen.add(key);
+    terms.push(term);
+    if (terms.length === limit) break;
+  }
+  return terms;
 }
 
 export function parseFeed(xml, limit = 20) {

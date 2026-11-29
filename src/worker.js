@@ -8,12 +8,14 @@ import {
   HttpError,
   json,
   normalizeEmail,
+  normalizeArticleTerms,
   parseFeed,
   randomToken,
   readJson,
   sha256,
   slugify,
   validateFeedUrl,
+  validatePublicHttpsUrl,
   validatePhoneNumber,
   validatePassword,
   verifyPassword,
@@ -352,6 +354,8 @@ function publicArticle(row) {
     body: row.body,
     category: row.category,
     image: row.image_url || null,
+    keywords: JSON.parse(row.keywords || "[]"),
+    tags: JSON.parse(row.tags || "[]"),
     publishedAt: row.published_at,
     sources: row.sources || []
   };
@@ -359,7 +363,7 @@ function publicArticle(row) {
 
 async function listPublicArticles(env) {
   const result = await env.DB.prepare(
-    `SELECT id, slug, title, summary, body, category, image_url, published_at
+    `SELECT id, slug, title, summary, body, category, image_url, keywords, tags, published_at
      FROM articles WHERE status = 'published'
      ORDER BY published_at DESC LIMIT 50`
   ).all();
@@ -384,7 +388,11 @@ async function listAdminArticles(env, status) {
        FROM articles a ORDER BY a.created_at DESC LIMIT 100`
     );
   const result = await statement.all();
-  return result.results;
+  return result.results.map(article => ({
+    ...article,
+    keywords: JSON.parse(article.keywords || "[]"),
+    tags: JSON.parse(article.tags || "[]")
+  }));
 }
 
 function stripUnsafeText(value, maxLength) {
@@ -396,9 +404,26 @@ function stripUnsafeText(value, maxLength) {
     .slice(0, maxLength);
 }
 
+function articleMetadata(title, summary, category, generated = {}) {
+  const summaryPhrases = summary.split(/[.!?;:]/).map(phrase => phrase.trim());
+  const titlePhrases = title.split(/[|,:;—–-]/).map(phrase => phrase.trim());
+  const fallbackKeywords = normalizeArticleTerms([title, category, ...summaryPhrases], 8, 80);
+  const fallbackTags = normalizeArticleTerms([category, ...titlePhrases], 5, 48);
+  return {
+    keywords: normalizeArticleTerms([
+      ...(Array.isArray(generated.keywords) ? generated.keywords : []),
+      ...fallbackKeywords
+    ], 8, 80),
+    tags: normalizeArticleTerms([
+      ...(Array.isArray(generated.tags) ? generated.tags : []),
+      ...fallbackTags
+    ], 5, 48)
+  };
+}
+
 async function publicArticleDetail(env, slug) {
   const article = await env.DB.prepare(
-    `SELECT id, slug, title, summary, body, category, image_url, published_at
+    `SELECT id, slug, title, summary, body, category, image_url, keywords, tags, published_at
      FROM articles WHERE slug = ? AND status = 'published'`
   ).bind(slug).first();
   if (!article) return null;
@@ -420,10 +445,7 @@ async function createManualArticle(request, env, user) {
   const category = stripUnsafeText(body.category, 80);
   const sourceTitle = stripUnsafeText(body.sourceTitle, 160);
   const sourceUrl = validateFeedUrl(body.sourceUrl);
-  const imageUrl = String(body.imageUrl || "");
-  if (imageUrl && !/^\/media\/articles\/[a-f0-9-]+\.(?:jpg|png|webp)$/.test(imageUrl)) {
-    throw new HttpError(400, "Ảnh phải được tải lên thư viện R2 của trang.");
-  }
+  const imageUrl = body.imageUrl ? validatePublicHttpsUrl(body.imageUrl, "URL ảnh") : "";
   if (title.length < 8 || summary.length < 20 || content.length < 100 || !category || !sourceTitle) {
     throw new HttpError(400, "Cần có tiêu đề, tóm tắt, nội dung, chuyên mục và nguồn tham khảo hợp lệ.");
   }
@@ -431,10 +453,11 @@ async function createManualArticle(request, env, user) {
   const exists = await env.DB.prepare("SELECT 1 FROM articles WHERE slug = ?").bind(slug).first();
   if (exists) slug = `${slug}-${crypto.randomUUID().slice(0, 8)}`;
   const id = crypto.randomUUID();
+  const metadata = articleMetadata(title, summary, category);
   await env.DB.prepare(
-    `INSERT INTO articles (id, slug, title, summary, body, category, image_url, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'draft')`
-  ).bind(id, slug, title, summary, content, category, imageUrl || null).run();
+    `INSERT INTO articles (id, slug, title, summary, body, category, image_url, keywords, tags, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft')`
+  ).bind(id, slug, title, summary, content, category, imageUrl || null, JSON.stringify(metadata.keywords), JSON.stringify(metadata.tags)).run();
   await env.DB.prepare(
     "INSERT INTO article_sources (article_id, source_title, source_url) VALUES (?, ?, ?)"
   ).bind(id, sourceTitle, validateFeedUrl(body.sourceUrl)).run();
@@ -557,7 +580,7 @@ function parseGeneratedArticle(text, sourceCount) {
     : [];
   if (sourceIndices.length < 2) {
     if (!data.title && !data.summary && !data.body) {
-      return { title: "", summary: "", body: "", category: "", sourceIndices: [] };
+      return { title: "", summary: "", body: "", category: "", keywords: [], tags: [], sourceIndices: [] };
     }
     throw new Error("AI chưa chọn được ít nhất hai nguồn cùng đưa tin một chủ đề.");
   }
@@ -576,7 +599,8 @@ function parseGeneratedArticle(text, sourceCount) {
   if (title.length < 10 || summary.length < 40 || body.length < 250 || !category) {
     throw new Error("Bản thảo AI thiếu nội dung cần thiết.");
   }
-  return { title, summary, body, category, sourceIndices };
+  const metadata = articleMetadata(title, summary, category, data);
+  return { title, summary, body, category, ...metadata, sourceIndices };
 }
 
 function hasUnsupportedFigures(generatedText, sourceText) {
@@ -623,7 +647,8 @@ async function generateArticle(env, candidates) {
     "Chỉ viết về MỘT sự kiện/chủ đề được ít nhất hai nguồn cùng đưa tin. Không ghép các tin không liên quan chỉ vì cùng chuyên mục. Chọn sourceIndices là các chỉ số 0-based của những nguồn thực sự nói về cùng sự kiện; bỏ qua các nguồn lạc đề.",
     "Nếu không có ít nhất hai nguồn cùng chủ đề, trả về JSON hợp lệ với title, summary, body, category rỗng và sourceIndices là mảng rỗng.",
     "Viết bài tiếng Việt theo giọng báo chí rõ ràng, diễn đạt độc lập, không chép nguyên câu, không tự thêm số liệu, giá, lời khuyên kỹ thuật hoặc kết luận không có trong các nguồn được chọn.",
-    "Chỉ trả về JSON hợp lệ gồm title, summary, body, category, sourceIndices. Body là văn bản thuần gồm 3-5 đoạn, mỗi đoạn tách bằng dòng trống; có mở bài nêu tin chính, phần triển khai theo dữ kiện và đoạn kết thận trọng, không lặp ý.",
+    "Tạo thêm keywords gồm 5-8 cụm từ khóa tìm kiếm tiếng Việt và tags gồm 3-5 nhãn chủ đề ngắn, dựa đúng nội dung, không dùng dấu #, không lặp hoặc tự suy diễn.",
+    "Chỉ trả về JSON hợp lệ gồm title, summary, body, category, keywords, tags, sourceIndices. Body là văn bản thuần gồm 3-5 đoạn, mỗi đoạn tách bằng dòng trống; có mở bài nêu tin chính, phần triển khai theo dữ kiện và đoạn kết thận trọng, không lặp ý.",
     `Chuyên mục: ${candidates[0].source.category}`,
     `Các nguồn RSS tham khảo: ${JSON.stringify(excerpts)}`
   ].join("\n\n");
@@ -632,7 +657,7 @@ async function generateArticle(env, candidates) {
       { role: "system", content: "Tạo nội dung báo chí thận trọng, trung thực, có dẫn nguồn. Không chép nguyên văn." },
       { role: "user", content: prompt }
     ],
-    max_tokens: 1100,
+    max_tokens: 1250,
     temperature: 0.2
   });
   return parseGeneratedArticle(result?.response, candidates.length);
@@ -665,8 +690,8 @@ async function saveGeneratedArticle(env, candidates, draft) {
   const id = crypto.randomUUID();
   const imageUrl = candidates.find(({ item }) => item.image)?.item.image || null;
   await env.DB.prepare(
-    `INSERT INTO articles (id, slug, title, summary, body, category, image_url, status, published_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 1 THEN CURRENT_TIMESTAMP ELSE NULL END)`
+    `INSERT INTO articles (id, slug, title, summary, body, category, image_url, keywords, tags, status, published_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 1 THEN CURRENT_TIMESTAMP ELSE NULL END)`
   ).bind(
     id,
     slug,
@@ -675,6 +700,8 @@ async function saveGeneratedArticle(env, candidates, draft) {
     draft.body,
     candidates[0].source.category || draft.category,
     imageUrl,
+    JSON.stringify(draft.keywords),
+    JSON.stringify(draft.tags),
     canAutoPublish ? "published" : "review",
     canAutoPublish ? 1 : 0
   ).run();
@@ -882,11 +909,10 @@ async function adminOverview(env) {
 
 async function adminAgentResources(env) {
   const utcDay = new Date().toISOString().slice(0, 10);
-  const [settings, usage, sources, media, runs] = await Promise.all([
+  const [settings, usage, sources, runs] = await Promise.all([
     getAgentSettings(env),
     env.DB.prepare("SELECT calls FROM ai_daily_usage WHERE utc_day = ?").bind(utcDay).first(),
     env.DB.prepare("SELECT COUNT(*) AS count FROM sources WHERE enabled = 1").first(),
-    env.DB.prepare("SELECT used_bytes FROM media_usage WHERE id = 1").first(),
     env.DB.prepare(
       "SELECT id, trigger_type, status, message, discovered, generated, published, started_at, finished_at FROM agent_runs ORDER BY started_at DESC LIMIT 20"
     ).all()
@@ -896,9 +922,7 @@ async function adminAgentResources(env) {
     usage: {
       utcDay,
       aiCallsToday: usage?.calls || 0,
-      enabledSources: sources.count,
-      mediaUsedBytes: media?.used_bytes || 0,
-      mediaLimitBytes: 1_073_741_824
+      enabledSources: sources.count
     },
     runs: runs.results
   });
@@ -991,53 +1015,6 @@ async function updateContactSettings(request, env, user) {
   return json(contact);
 }
 
-async function uploadMedia(request, env, user) {
-  if (!["owner", "editor"].includes(user.role)) throw new HttpError(403, "Bạn không có quyền tải ảnh lên.");
-  if (!env.MEDIA) throw new HttpError(503, "R2 chưa được cấu hình.");
-  const type = request.headers.get("content-type") || "";
-  if (!/^image\/(jpeg|png|webp)$/.test(type)) throw new HttpError(415, "Chỉ nhận ảnh JPEG, PNG hoặc WebP.");
-  const declaredLength = Number(request.headers.get("content-length") || 0);
-  if (declaredLength > 5 * 1024 * 1024) throw new HttpError(413, "Ảnh vượt quá 5 MB.");
-  await consumeRateLimit(env, `media:${user.id}`, 100, 86_400);
-  const reader = request.body?.getReader();
-  if (!reader) throw new HttpError(400, "Không tìm thấy dữ liệu ảnh.");
-  const chunks = [];
-  let total = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > 5 * 1024 * 1024) {
-      await reader.cancel();
-      throw new HttpError(413, "Ảnh vượt quá 5 MB.");
-    }
-    chunks.push(value);
-  }
-  if (total === 0) throw new HttpError(400, "Tệp ảnh rỗng.");
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-  const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  const isPng = bytes[0] === 0x89 && String.fromCharCode(...bytes.slice(1, 4)) === "PNG";
-  const isWebp = String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
-  if ((type === "image/jpeg" && !isJpeg) || (type === "image/png" && !isPng) || (type === "image/webp" && !isWebp)) {
-    throw new HttpError(415, "Nội dung tệp không khớp với định dạng ảnh đã chọn.");
-  }
-  const reservation = await env.DB.prepare(
-    "UPDATE media_usage SET used_bytes = used_bytes + ? WHERE id = 1 AND used_bytes + ? <= ? RETURNING used_bytes"
-  ).bind(total, total, 1024 * 1024 * 1024).first();
-  if (!reservation) throw new HttpError(413, "Đã chạm giới hạn lưu trữ an toàn 1 GB cho thư viện ảnh.");
-  const key = `articles/${crypto.randomUUID()}.${type.split("/")[1].replace("jpeg", "jpg")}`;
-  try {
-    await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: type, cacheControl: "public, max-age=31536000, immutable" } });
-  } catch (error) {
-    await env.DB.prepare("UPDATE media_usage SET used_bytes = MAX(0, used_bytes - ?) WHERE id = 1").bind(total).run();
-    throw error;
-  }
-  await createAudit(env, user.id, "media_uploaded", "media", key);
-  return json({ key, url: `/media/${key}` }, 201);
-}
-
 async function handleApi(request, env, ctx) {
   requireBindings(env);
   const url = new URL(request.url);
@@ -1048,7 +1025,7 @@ async function handleApi(request, env, ctx) {
     const result = await env.DB.prepare("SELECT COUNT(*) AS count FROM admins WHERE totp_enabled = 1").first();
     return json({
       ok: true,
-      configured: { database: true, ai: Boolean(env.AI), media: Boolean(env.MEDIA), ownerCreated: result.count > 0 }
+      configured: { database: true, ai: Boolean(env.AI), ownerCreated: result.count > 0 }
     });
   }
   if (path === "/api/setup/admin" && method === "POST") return startInitialSetup(request, env);
@@ -1065,25 +1042,6 @@ async function handleApi(request, env, ctx) {
     const article = await publicArticleDetail(env, publicDetail[1]);
     return article ? json(article) : json({ error: "Không tìm thấy bài viết." }, 404);
   }
-  const mediaPath = path.match(/^\/media\/(articles\/[a-f0-9-]+\.(?:jpg|png|webp))$/);
-  if (mediaPath && method === "GET") {
-    if (!env.MEDIA) return new Response("Not found", { status: 404 });
-    const cache = caches.default;
-    const cached = await cache.match(request);
-    if (cached) return cached;
-    const object = await env.MEDIA.get(mediaPath[1]);
-    if (!object) return new Response("Not found", { status: 404 });
-    const response = new Response(object.body, {
-      headers: {
-        "content-type": object.httpMetadata?.contentType || "application/octet-stream",
-        "cache-control": object.httpMetadata?.cacheControl || "public, max-age=31536000, immutable",
-        etag: object.httpEtag
-      }
-    });
-    ctx.waitUntil(cache.put(request, response.clone()));
-    return response;
-  }
-
   const user = await requireSession(request, env);
   if (path === "/api/admin/me" && method === "GET") {
     return json({ id: user.id, email: user.email, displayName: user.displayName, role: user.role });
@@ -1144,10 +1102,6 @@ async function handleApi(request, env, ctx) {
   if (path === "/api/admin/settings/contact" && method === "PUT") {
     assertSameOrigin(request, env);
     return updateContactSettings(request, env, user);
-  }
-  if (path === "/api/admin/media" && method === "POST") {
-    assertSameOrigin(request, env);
-    return uploadMedia(request, env, user);
   }
   if (path === "/api/admin/admins" && method === "GET") {
     if (user.role !== "owner") throw new HttpError(403, "Chỉ chủ sở hữu mới được xem danh sách quản trị viên.");
