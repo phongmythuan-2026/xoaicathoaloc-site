@@ -344,23 +344,77 @@ export function extractArticleImage(html) {
   return null;
 }
 
-export function parseMarketPriceTable(html) {
+function parseMarketPriceFallback(source) {
   const rows = [];
-  for (const match of String(html || "").matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+  for (const match of source.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
     const cells = [...match[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/gi)]
       .map(cell => decodeXmlText(cell[1]))
       .filter(Boolean);
     if (cells.length < 2) continue;
-    const name = cells[0].replace(/<[^>]*>/g, "").trim();
-    const price = cells[1].replace(/<[^>]*>/g, "").trim();
-    if (!name || !price || /^(tên nông sản|tên|loại)$/i.test(name)) continue;
+    const name = cells[0].trim();
+    const price = cells[1].trim();
+    if (!name || !price || /^(tên nông sản|tên|loại|usd)$/i.test(name)) continue;
     if (!/[0-9]/.test(price)) continue;
-    rows.push({
-      name: name.slice(0, 120),
-      price: price.slice(0, 40),
-      change: String(cells[2] || "").replace(/<[^>]*>/g, "").trim().slice(0, 40)
-    });
+    rows.push({ name: name.slice(0, 160), price: price.slice(0, 40), change: String(cells[2] || "").trim().slice(0, 40) });
   }
+  return rows;
+}
+
+export function parseMarketPriceTable(html) {
+  const rows = [];
+  const source = String(html || "");
+  const headingPattern = /<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/gi;
+  const headings = [...source.matchAll(headingPattern)];
+
+  const parseTable = (segment, commodity) => {
+    for (const match of segment.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+      const cells = [...match[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/gi)]
+        .map(cell => decodeXmlText(cell[1]))
+        .filter(Boolean);
+      if (cells.length < 2) continue;
+      let name = cells[0].trim();
+      const price = cells[1].trim();
+      if (!name || !price || /^(tên nông sản|tên|loại|usd)$/i.test(name)) continue;
+      if (!/[0-9]/.test(price)) continue;
+      if (commodity) name = `${commodity} – ${name}`;
+      if (!rows.some(row => row.name === name && row.price === price)) {
+        rows.push({
+          name: name.slice(0, 160),
+          price: price.slice(0, 40),
+          change: String(cells[2] || "").trim().slice(0, 40)
+        });
+      }
+    }
+  };
+
+  for (let index = 0; index < headings.length; index += 1) {
+    const heading = decodeXmlText(headings[index][1]);
+    const start = headings[index].index + headings[index][0].length;
+    const end = index + 1 < headings.length ? headings[index + 1].index : source.length;
+    const segment = source.slice(start, end);
+    if (!/^giá\b/i.test(heading)) continue;
+    const table = segment.match(/<table\b[^>]*>([\s\S]*?)<\/table>/i);
+    if (!table) continue;
+
+    if (/giá nông sản hôm nay/i.test(heading)) {
+      parseTable(table[1], "");
+    } else {
+      const commodity = heading
+        .replace(/^giá\s+/i, "")
+        .replace(/\s+hôm nay.*$/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!commodity) continue;
+      const normalizedCommodity = /^tiêu$/i.test(commodity) ? "Hồ tiêu" : commodity;
+      parseTable(table[1], normalizedCommodity);
+    }
+  }
+  for (const row of rows) {
+    if (/^(Bà Rịa - Vũng Tàu|Bình Phước|Tây Nguyên|Đắk Lắk|Gia Lai|Đắk Nông|Lâm Đồng)$/i.test(row.name)) {
+      row.name = `Hồ tiêu – ${row.name}`;
+    }
+  }
+  if (!rows.length) return parseMarketPriceFallback(source);
   return rows;
 }
 

@@ -318,6 +318,19 @@
     .market-price-table tr:last-child td { border-bottom: 0; }
     .market-price-positive { color: #25845a; font-weight: 800; }
     .market-price-negative { color: #b95c4d; font-weight: 800; }
+    .market-category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .market-category-card { overflow: hidden; border: 1px solid #dfe7dc; border-radius: 10px; background: white; box-shadow: 0 10px 30px rgba(32,54,41,.05); }
+    .market-category-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #edf0ec; background: #f8faf6; }
+    .market-category-head h3 { margin: 0; color: #315a40; font-size: 14px; }
+    .market-category-head span { color: #879087; font-size: 10px; }
+    .market-category-list { display: grid; }
+    .market-category-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; min-height: 47px; padding: 8px 16px; border-bottom: 1px solid #f0f2ed; font-size: 12px; }
+    .market-category-row:last-child { border-bottom: 0; }
+    .market-category-name { min-width: 0; color: #46544a; overflow-wrap: anywhere; }
+    .market-category-price { color: #294936; font-weight: 800; white-space: nowrap; }
+    .market-category-change { min-width: 44px; text-align: right; }
+    .market-full-details { margin-top: 14px; border: 1px solid #e3e8df; border-radius: 8px; background: white; }
+    .market-full-details summary { padding: 12px 16px; color: #42634a; cursor: pointer; font-size: 12px; font-weight: 800; }
     .modal-label { display: grid; gap: 6px; color: #637065; font-size: 10px; font-weight: 700; }
     .modal-label textarea { min-height: 75px; padding: 10px; resize: vertical; }
     .toast { position: fixed; z-index: 90; right: 22px; bottom: 22px; max-width: min(380px, calc(100% - 44px)); padding: 12px 16px; border: 1px solid #dce7dc; border-radius: 8px; background: white; color: #385b40; box-shadow: var(--shadow); font-size: 11px; line-height: 1.5; animation: toast-in .2s ease; }
@@ -332,6 +345,7 @@
       .site-nav { gap: 14px; }
       .site-nav a { font-size: 11px; }
       .header-actions .btn { padding: 0 11px; }
+      .market-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hero-copy { padding: 34px 28px; }
       .hero-image { min-height: 360px; }
       .hero-grid { min-height: 360px; }
@@ -341,6 +355,7 @@
     }
     @media (max-width: 680px) {
       .wrap { width: min(100% - 30px, 1180px); }
+      .market-category-grid { grid-template-columns: 1fr; }
       .header-inner { height: 66px; }
       .brand-mark { width: 37px; height: 37px; }
       .brand-name { font-size: 16px; }
@@ -595,7 +610,7 @@
     }
     function renderHome() {
       const priceCategory = window.location.hash === "#gia-nong-san";
-      const header = `<header class="site-header"><div class="wrap header-inner">${brand(false)}<nav class="site-nav" id="site-nav"><a href="#tin-moi">Tin mới</a><a href="#gia-nong-san">Giá nông sản</a><a href="#ky-thuat">Kỹ thuật</a><a href="#thi-truong">Thị trường</a><a href="#ve-chung-toi">Về chúng tôi</a></nav><div class="header-actions"><button class="btn btn-outline btn-small" data-action="login">${icons.lock} Quản trị</button><button class="icon-btn menu-toggle" data-action="menu" aria-label="Mở menu">${icons.menu}</button></div></div></header>`;
+      const header = `<header class="site-header"><div class="wrap header-inner">${brand(false)}<nav class="site-nav" id="site-nav"><a href="#tin-moi">Tin mới</a><a href="#gia-nong-san">Giá nông sản</a><a href="#phan-tich-thi-truong">Phân tích thị trường</a><a href="#ky-thuat">Kỹ thuật</a><a href="#thi-truong">Thị trường</a><a href="#ve-chung-toi">Về chúng tôi</a></nav><div class="header-actions"><button class="btn btn-outline btn-small" data-action="login">${icons.lock} Quản trị</button><button class="icon-btn menu-toggle" data-action="menu" aria-label="Mở menu">${icons.menu}</button></div></div></header>`;
       const tickerItems = marketPrices.slice(0, 12).map(item =>
         `<span class="ticker-item"><strong>${safe(item.name)}</strong><span>${safe(item.price)}${item.change ? ` · ${safe(item.change)}` : ""}</span></span>`
       ).join("");
@@ -603,17 +618,39 @@
         ? `<span class="ticker-track-viewport"><span class="ticker-track"><span class="ticker-group">${tickerItems}</span><span class="ticker-group" aria-hidden="true">${tickerItems}</span></span></span>`
         : `<span class="ticker-note">Chưa có dữ liệu giá xác thực</span>`;
       const ticker = `<div class="ticker" id="price-ticker"><div class="wrap ticker-inner"><span class="ticker-label">Thị trường hôm nay</span>${tickerContent}<span class="ticker-note">Nguồn: ${safe(marketPrices[0]?.source_name || "Chưa cập nhật")}</span></div></div>`;
-      const priceTable = marketPrices.length
-        ? `<section class="market-price-panel"><div class="market-price-head"><strong>Giá tham chiếu hôm nay</strong><a href="${safe(marketPrices[0].source_url)}" target="_blank" rel="noopener noreferrer">Nguồn: ${safe(marketPrices[0].source_name)} ↗</a></div><div class="market-price-table-wrap"><table class="market-price-table"><thead><tr><th>Nông sản</th><th>Giá tham khảo</th><th>Thay đổi</th></tr></thead><tbody>${marketPrices.map(item => {
+      const marketCategory = name => {
+        const text = name;
+        if (/hồ tiêu|cà phê|cacao|cao su|cotton|sầu riêng/i.test(text)) return "Cây công nghiệp & ăn quả";
+        if (/gạo|lúa|ngô|bắp|đậu|bột|dầu|đường|cám|giá tấm/i.test(text)) return "Lương thực & nguyên liệu";
+        return "Chăn nuôi & thị trường";
+      };
+      const marketGroups = new Map();
+      marketPrices.forEach(item => {
+        const category = marketCategory(item.name);
+        if (!marketGroups.has(category)) marketGroups.set(category, []);
+        marketGroups.get(category).push(item);
+      });
+      const marketCards = [...marketGroups.entries()].map(([category, items]) => {
+        const rows = items.slice(0, 8).map(item => {
           const changeNumber = Number(String(item.change || "0").replace(/[^\d.-]/g, ""));
           const changeClass = changeNumber > 0 ? "market-price-positive" : changeNumber < 0 ? "market-price-negative" : "";
-          return `<tr><td>${safe(item.name)}</td><td>${safe(item.price)}</td><td class="${changeClass}">${safe(item.change || "0")}</td></tr>`;
-        }).join("")}</tbody></table></div></section>`
+          return `<div class="market-category-row"><span class="market-category-name">${safe(item.name)}</span><span class="market-category-price">${safe(item.price)}</span><span class="market-category-change ${changeClass}">${safe(item.change || "0")}</span></div>`;
+        }).join("");
+        return `<article class="market-category-card"><div class="market-category-head"><h3>${safe(category)}</h3><span>${items.length} mặt hàng</span></div><div class="market-category-list">${rows}</div></article>`;
+      }).join("");
+      const fullTableRows = marketPrices.map(item => {
+        const changeNumber = Number(String(item.change || "0").replace(/[^\d.-]/g, ""));
+        const changeClass = changeNumber > 0 ? "market-price-positive" : changeNumber < 0 ? "market-price-negative" : "";
+        return `<tr><td>${safe(item.name)}</td><td>${safe(item.price)}</td><td class="${changeClass}">${safe(item.change || "0")}</td></tr>`;
+      }).join("");
+      const priceTable = marketPrices.length
+        ? `<section class="market-price-panel"><div class="market-price-head"><strong>Giá tham chiếu hôm nay</strong><a href="${safe(marketPrices[0].source_url)}" target="_blank" rel="noopener noreferrer">Nguồn: ${safe(marketPrices[0].source_name)} ↗</a></div><div class="market-category-grid" style="border:0;border-radius:0;box-shadow:none;padding:14px">${marketCards}</div><details class="market-full-details"><summary>Xem toàn bộ bảng giá (${marketPrices.length} mục)</summary><div class="market-price-table-wrap"><table class="market-price-table"><thead><tr><th>Nông sản</th><th>Giá tham khảo</th><th>Thay đổi</th></tr></thead><tbody>${fullTableRows}</tbody></table></div></details></section>`
         : `<div class="empty-state">Chưa có bảng giá nông sản. Chạy agent để cập nhật từ Nhà Bè Agri.</div>`;
       const main = priceCategory
         ? `<main><section class="section" id="gia-nong-san"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">Giá cả nông sản</span><h2>Bản tin giá nông sản</h2><p class="muted">Bảng giá tham chiếu và bài viết được xếp vào chuyên mục Giá nông sản.</p></div></div>${priceTable}<div class="article-grid" style="margin-top:24px">${articleGrid(article => article.category === "Giá nông sản", "Hiện chưa có bản tin thuộc chuyên mục Giá nông sản.")}</div></div></section></main>`
         : `<main><section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><span class="eyebrow">Từ vườn nhà đến thị trường</span><h1>Câu chuyện của <span class="headline-highlight">mùa vàng</span> <span class="headline-end">miền Tây.</span></h1><p>Tin tức nông sản chọn lọc, giá cả thị trường và kiến thức canh tác hữu ích — dành cho người trồng, người bán và người yêu trái cây Việt.</p><div class="hero-buttons"><a class="btn" href="#tin-moi">Khám phá tin mới ${icons.arrow}</a><a class="btn btn-outline" href="#ky-thuat">Góc nhà vườn</a></div><div class="hero-meta"><span class="avatar-stack"><span>NT</span><span>MH</span><span>AG</span></span><span>Thông tin được tổng hợp và dẫn nguồn minh bạch</span></div></div><div class="hero-image"><span class="image-caption">Đặc sản Đồng bằng sông Cửu Long</span></div></div></section>
       <section class="section" id="tin-moi"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">Từ vùng trồng đến bàn ăn</span><h2>Tin mới mỗi ngày</h2></div></div><div class="article-grid">${articles.length ? articleGrid(() => true) : `<div class="empty-state">Chưa có bài viết được xuất bản. Nội dung mới sẽ hiển thị tại đây sau khi agent xử lý nguồn tin.</div>`}</div></div></section>
+      <section class="section" id="phan-tich-thi-truong"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">Báo cáo công khai</span><h2>Phân tích thị trường</h2></div></div><div class="article-grid">${articleGrid(article => article.category === "Phân tích thị trường", "Chưa có báo cáo phân tích thị trường trong ngày.")}</div></div></section>
       <section class="section" id="ky-thuat"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">Canh tác và sau thu hoạch</span><h2>Kỹ thuật</h2></div></div><div class="article-grid">${articleGrid(article => ["Kỹ thuật", "Kỹ thuật canh tác", "Sau thu hoạch"].includes(article.category))}</div></div></section>
       <section class="section" id="thi-truong"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">Thị trường và giá nông sản</span><h2>Thị trường</h2></div></div><div class="article-grid">${articleGrid(article => ["Thị trường", "Thị trường xuất khẩu"].includes(article.category))}</div></div></section>
       <section class="wrap editorial-band" id="ve-chung-toi"><div><span class="eyebrow" style="color:#dce98c">Bản tin nhà vườn</span><h2>Chuyện nông sản, gửi bạn mỗi <span style="white-space:nowrap">tuần.</span></h2><p>Nhận tin chọn lọc về giá cả, mùa vụ và thị trường — súc tích, có nguồn tham khảo, không làm phiền hộp thư.</p></div><form class="band-form" id="subscribe-form"><input type="email" placeholder="Địa chỉ email của bạn" required aria-label="Địa chỉ email"><button class="btn" type="submit">Đăng ký nhận tin ${icons.arrow}</button></form></section></main>`;
@@ -815,7 +852,7 @@
           form.dataset.id = article.id;
         }
         else if (action === "new-article") {
-          showModal("Tạo bài viết", `<label class="modal-label">Tiêu đề<input class="field" name="title" maxlength="180" required></label><label class="modal-label">Chuyên mục<select class="field" name="category"><option>Giá nông sản</option><option>Kỹ thuật canh tác</option><option>Thị trường</option><option>Sau thu hoạch</option></select></label><label class="modal-label">Tóm tắt<textarea class="field" name="summary" minlength="20" maxlength="400" required></textarea></label><label class="modal-label">Nội dung<textarea class="field" name="body" minlength="100" maxlength="5000" required></textarea></label><label class="modal-label">Tên nguồn tham khảo<input class="field" name="sourceTitle" maxlength="160" required></label><label class="modal-label">Liên kết nguồn HTTPS<input class="field" name="sourceUrl" type="url" required></label><label class="modal-label">URL ảnh HTTPS (không tải tệp lên)<input class="field" name="imageUrl" type="url" placeholder="https://..."></label>`, "Lưu bản nháp");
+          showModal("Tạo bài viết", `<label class="modal-label">Tiêu đề<input class="field" name="title" maxlength="180" required></label><label class="modal-label">Chuyên mục<select class="field" name="category"><option>Giá nông sản</option><option>Phân tích thị trường</option><option>Kỹ thuật canh tác</option><option>Thị trường</option><option>Sau thu hoạch</option></select></label><label class="modal-label">Tóm tắt<textarea class="field" name="summary" minlength="20" maxlength="400" required></textarea></label><label class="modal-label">Nội dung<textarea class="field" name="body" minlength="100" maxlength="5000" required></textarea></label><label class="modal-label">Tên nguồn tham khảo<input class="field" name="sourceTitle" maxlength="160" required></label><label class="modal-label">Liên kết nguồn HTTPS<input class="field" name="sourceUrl" type="url" required></label><label class="modal-label">URL ảnh HTTPS (không tải tệp lên)<input class="field" name="imageUrl" type="url" placeholder="https://..."></label>`, "Lưu bản nháp");
           document.getElementById("modal-form").dataset.kind = "create-article";
         }
         else if (action === "invite-admin") showModal("Mời quản trị viên", `<label class="modal-label">Tên hiển thị<input class="field" name="displayName" maxlength="100" required></label><label class="modal-label">Email<input class="field" name="email" type="email" required></label><label class="modal-label">Vai trò<select class="field" name="role"><option value="editor">Biên tập viên</option><option value="reviewer">Kiểm duyệt</option></select></label><div class="demo-note">Liên kết mời dùng một lần, hết hạn sau 48 giờ. Chia sẻ riêng cho người nhận.</div>`, "Tạo lời mời");
@@ -825,7 +862,7 @@
           await api(`/api/admin/admins/${encodeURIComponent(actionEl.dataset.id)}`, { method: "DELETE" });
           await refreshAdminData(); render(); toast("Đã gỡ quản trị viên.");
         }
-        else if (action === "add-source") showModal("Thêm nguồn tin", `<label class="modal-label">Tên nguồn<input class="field" name="name" maxlength="120" required></label><label class="modal-label">URL RSS hoặc trang tin HTTPS<input class="field" name="feedUrl" type="url" placeholder="https://example.vn/rss.xml hoặc https://example.vn/tin-tuc/" required></label><label class="modal-label">Chuyên mục<select class="field" name="category"><option>Giá nông sản</option><option>Kỹ thuật canh tác</option><option>Thị trường xuất khẩu</option><option>Sau thu hoạch</option></select></label><div class="demo-note">Hệ thống tự nhận RSS. Với trang HTML công khai, chỉ thu thập tiêu đề và liên kết bài từ thẻ heading. Không tải toàn văn hoặc lưu ảnh.</div>`, "Kiểm tra & thêm");
+        else if (action === "add-source") showModal("Thêm nguồn tin", `<label class="modal-label">Tên nguồn<input class="field" name="name" maxlength="120" required></label><label class="modal-label">URL RSS hoặc trang tin HTTPS<input class="field" name="feedUrl" type="url" placeholder="https://example.vn/rss.xml hoặc https://example.vn/tin-tuc/" required></label><label class="modal-label">Chuyên mục<select class="field" name="category"><option>Giá nông sản</option><option>Phân tích thị trường</option><option>Kỹ thuật canh tác</option><option>Thị trường xuất khẩu</option><option>Sau thu hoạch</option></select></label><div class="demo-note">Hệ thống tự nhận RSS. Với trang HTML công khai, chỉ thu thập tiêu đề và liên kết bài từ thẻ heading. Không tải toàn văn hoặc lưu ảnh.</div>`, "Kiểm tra & thêm");
         else if (action === "source-toggle") {
           const enabled = actionEl.dataset.enabled !== "true";
           await api(`/api/admin/sources/${encodeURIComponent(actionEl.dataset.id)}`, sendJson("PATCH", { enabled }));

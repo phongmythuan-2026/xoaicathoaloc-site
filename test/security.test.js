@@ -118,6 +118,16 @@ test("parses market price HTML tables", () => {
   ]);
 });
 
+test("prefixes regional market prices with their commodity", () => {
+  const prices = parseMarketPriceTable(`
+    <h2>Giá nông sản hôm nay</h2><table><tr><td>Cà phê Robusta</td><td>70.400</td><td>400</td></tr></table>
+    <h2>Giá hồ tiêu hôm nay</h2><table><tr><td>Đắk Lắk</td><td>126.000</td><td>2000</td></tr><tr><td>Bà Rịa - Vũng Tàu</td><td>122.500</td><td>2000</td></tr></table>
+  `);
+  assert.equal(prices.some(item => item.name === "Cà phê Robusta"), true);
+  assert.equal(prices.some(item => item.name.includes("Đắk Lắk")), true);
+  assert.equal(prices.some(item => item.name.includes("Bà Rịa - Vũng Tàu")), true);
+});
+
 test("builds one professional daily market article", () => {
   const article = buildDailyPriceArticle("29/11/2026", [
     { name: "Cà phê Robusta", price: "70.400", change: "400" },

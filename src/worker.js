@@ -768,6 +768,15 @@ async function runAgentWorkflow(env, triggerType, runId = crypto.randomUUID()) {
     errors.push(`Giá nông sản: ${String(error.message).slice(0, 120)}`);
   }
   try {
+    const dailyAnalysis = await saveDailyMarketAnalysis(env);
+    if (dailyAnalysis.created) {
+      generated += 1;
+      if (dailyAnalysis.published) published += 1;
+    }
+  } catch (error) {
+    errors.push(`Phân tích thị trường: ${String(error.message).slice(0, 120)}`);
+  }
+  try {
     const { results: sources } = await env.DB.prepare(
       "SELECT id, name, feed_url, category FROM sources WHERE enabled = 1 ORDER BY created_at LIMIT 12"
     ).all();
@@ -790,7 +799,7 @@ async function runAgentWorkflow(env, triggerType, runId = crypto.randomUUID()) {
     const groups = new Map();
     for (const candidate of candidates) {
       const category = candidate.source.category || "Tin nông sản";
-      if (category === "Giá nông sản") continue;
+      if (["Giá nông sản", "Phân tích thị trường"].includes(category)) continue;
       if (!groups.has(category)) groups.set(category, []);
       groups.get(category).push(candidate);
     }
@@ -832,7 +841,14 @@ async function refreshMarketPrices(env) {
   const html = await fetchPublicText(sourceUrl, "text/html, application/xhtml+xml");
   const prices = parseMarketPriceTable(html);
   if (!prices.length) throw new Error("Không tìm thấy bảng giá nông sản tại nguồn Nhà Bè Agri.");
-  const statements = prices.map(price => env.DB.prepare(
+  await env.DB.prepare("DELETE FROM market_prices").run();
+  const normalizedPrices = prices.map(price => {
+    if (/^(Bà Rịa - Vũng Tàu|Bình Phước|Tây Nguyên|Đắk Lắk|Gia Lai|Đắk Nông|Lâm Đồng)$/i.test(price.name)) {
+      return { ...price, name: `Hồ tiêu – ${price.name}` };
+    }
+    return price;
+  });
+  const statements = normalizedPrices.map(price => env.DB.prepare(
     `INSERT INTO market_prices (name, price, change, source_name, source_url, updated_at)
      VALUES (?, ?, ?, 'Nhà Bè Agri', ?, CURRENT_TIMESTAMP)
      ON CONFLICT(name) DO UPDATE SET
@@ -844,6 +860,61 @@ async function refreshMarketPrices(env) {
   ).bind(price.name, price.price, price.change, sourceUrl));
   await env.DB.batch(statements);
   return prices.length;
+}
+
+async function saveDailyMarketAnalysis(env) {
+  const sourceUrl = "https://thitruongnongsan.gov.vn/vn/default.aspx";
+  const html = await fetchPublicText(sourceUrl, "text/html, application/xhtml+xml");
+  const entries = parseHtmlArticleLinks(html, sourceUrl, 8);
+  if (!entries.length) throw new Error("Không tìm thấy dữ liệu phân tích thị trường công khai.");
+  const vietnamNow = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  }).format(new Date());
+  const dateKey = vietnamNow.replace(/\//g, "-");
+  const slug = `phan-tich-thi-truong-ngay-${dateKey}`;
+  if (await env.DB.prepare("SELECT 1 FROM articles WHERE slug = ?").bind(slug).first()) return { created: false };
+
+  const observations = entries.slice(0, 5).map((entry, index) => `${index + 1}. ${entry.title}`).join("\n");
+  const draft = {
+    title: `Phân tích thị trường nông sản ngày ${vietnamNow}`,
+    summary: `Tổng hợp các tin tức và diễn biến thị trường nông sản công bố ngày ${vietnamNow}.`,
+    body: [
+      `Bản tổng hợp phân tích thị trường nông sản được biên tập từ các báo cáo công khai cập nhật ngày ${vietnamNow}.`,
+      `Các chủ đề nổi bật:\n${observations}`,
+      "Những thông tin này cho thấy doanh nghiệp và người trồng cần theo dõi chất lượng, truy xuất nguồn gốc, thị trường xuất khẩu và năng lực đổi mới công nghệ theo từng ngành hàng.",
+      "Đây là bản tổng hợp tham chiếu; trước khi đưa ra quyết định đầu tư hoặc giao dịch, người đọc nên đối chiếu báo cáo chi tiết và dữ liệu giá tại thời điểm kiểm tra."
+    ].join("\n\n"),
+    category: "Phân tích thị trường",
+    keywords: ["phân tích thị trường nông sản", "thị trường nông sản", "báo cáo nông sản", entries[0]?.title].filter(Boolean).slice(0, 8),
+    tags: ["Phân tích thị trường", vietnamNow]
+  };
+  const setting = await env.DB.prepare("SELECT value FROM settings WHERE key = 'publishing_mode'").first();
+  const status = setting?.value === "automatic" ? "published" : "review";
+  const id = crypto.randomUUID();
+  await env.DB.prepare(
+    `INSERT INTO articles (id, slug, title, summary, body, category, image_url, keywords, tags, status, published_at)
+     VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, CASE WHEN ? = 1 THEN CURRENT_TIMESTAMP ELSE NULL END)`
+  ).bind(
+    id,
+    slug,
+    draft.title,
+    draft.summary,
+    draft.body,
+    draft.category,
+    JSON.stringify(draft.keywords),
+    JSON.stringify(draft.tags),
+    status,
+    status === "published" ? 1 : 0
+  ).run();
+  await env.DB.batch(entries.slice(0, 5).map(entry =>
+    env.DB.prepare(
+      "INSERT INTO article_sources (article_id, source_title, source_url) VALUES (?, ?, ?)"
+    ).bind(id, "Thị trường nông sản Chính phủ", entry.url)
+  ));
+  return { created: true, published: status === "published", slug };
 }
 
 async function saveDailyPriceArticle(env) {
