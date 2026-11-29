@@ -7,6 +7,7 @@ import {
   hashPassword,
   HttpError,
   json,
+  buildDailyPriceArticle,
   normalizeEmail,
   normalizeArticleTerms,
   parseHtmlArticleLinks,
@@ -753,14 +754,19 @@ async function runAgentWorkflow(env, triggerType, runId = crypto.randomUUID()) {
     "INSERT INTO agent_runs (id, trigger_type, status, message) VALUES (?, ?, 'running', 'Đang thu thập RSS.')"
   ).bind(runId, triggerType).run();
   const errors = [];
-  try {
-    await refreshMarketPrices(env);
-  } catch (error) {
-    errors.push(`Giá nông sản: ${String(error.message).slice(0, 120)}`);
-  }
   let discovered = 0;
   let generated = 0;
   let published = 0;
+  try {
+    await refreshMarketPrices(env);
+    const dailyPriceArticle = await saveDailyPriceArticle(env);
+    if (dailyPriceArticle.created) {
+      generated += 1;
+      if (dailyPriceArticle.published) published += 1;
+    }
+  } catch (error) {
+    errors.push(`Giá nông sản: ${String(error.message).slice(0, 120)}`);
+  }
   try {
     const { results: sources } = await env.DB.prepare(
       "SELECT id, name, feed_url, category FROM sources WHERE enabled = 1 ORDER BY created_at LIMIT 12"
@@ -784,6 +790,7 @@ async function runAgentWorkflow(env, triggerType, runId = crypto.randomUUID()) {
     const groups = new Map();
     for (const candidate of candidates) {
       const category = candidate.source.category || "Tin nông sản";
+      if (category === "Giá nông sản") continue;
       if (!groups.has(category)) groups.set(category, []);
       groups.get(category).push(candidate);
     }
@@ -837,6 +844,53 @@ async function refreshMarketPrices(env) {
   ).bind(price.name, price.price, price.change, sourceUrl));
   await env.DB.batch(statements);
   return prices.length;
+}
+
+async function saveDailyPriceArticle(env) {
+  const vietnamNow = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  }).format(new Date());
+  const dateKey = vietnamNow.replace(/\//g, "-");
+  const slug = `gia-nong-san-hom-nay-${dateKey}`;
+  if (await env.DB.prepare("SELECT 1 FROM articles WHERE slug = ?").bind(slug).first()) {
+    return { created: false };
+  }
+  const prices = await env.DB.prepare(
+    "SELECT name, price, change FROM market_prices ORDER BY name"
+  ).all();
+  const draft = buildDailyPriceArticle(vietnamNow, prices.results);
+  if (!draft) return { created: false };
+
+  const setting = await env.DB.prepare("SELECT value FROM settings WHERE key = 'publishing_mode'").first();
+  const status = setting?.value === "automatic" ? "published" : "review";
+  const id = crypto.randomUUID();
+  await env.DB.prepare(
+    `INSERT INTO articles (id, slug, title, summary, body, category, image_url, keywords, tags, status, published_at)
+     VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, CASE WHEN ? = 1 THEN CURRENT_TIMESTAMP ELSE NULL END)`
+  ).bind(
+    id,
+    slug,
+    draft.title,
+    draft.summary,
+    draft.body,
+    draft.category,
+    JSON.stringify(draft.keywords),
+    JSON.stringify(draft.tags),
+    status,
+    status === "published" ? 1 : 0
+  ).run();
+  await env.DB.batch([
+    env.DB.prepare(
+      "INSERT INTO article_sources (article_id, source_title, source_url) VALUES (?, ?, ?)"
+    ).bind(id, "Nhà Bè Agri - Giá nông sản", "https://nhabeagri.com/gia-nong-san/"),
+    env.DB.prepare(
+      "INSERT INTO article_sources (article_id, source_title, source_url) VALUES (?, ?, ?)"
+    ).bind(id, "Thị trường nông sản Chính phủ", "https://thitruongnongsan.gov.vn/vn/default.aspx")
+  ]);
+  return { created: true, published: status === "published", slug };
 }
 
 async function listMarketPrices(env) {

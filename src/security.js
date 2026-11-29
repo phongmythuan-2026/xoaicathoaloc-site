@@ -392,6 +392,37 @@ export function parseHtmlArticleLinks(html, sourceUrl, limit = 20) {
   return entries;
 }
 
+export function buildDailyPriceArticle(dateLabel, prices) {
+  const normalized = [...(Array.isArray(prices) ? prices : [])]
+    .filter(item => item && item.name && item.price)
+    .sort((left, right) => Number(String(right.change || "0").replace(/[^\d.-]/g, "")) - Number(String(left.change || "0").replace(/[^\d.-]/g, "")));
+  if (!normalized.length) return null;
+
+  const topMovers = normalized
+    .filter(item => Number(String(item.change || "0").replace(/[^\d.-]/g, "")) !== 0)
+    .slice(0, 5);
+  const highlights = topMovers.length
+    ? topMovers.map(item => `${item.name}: ${item.price} đ/kg${item.change ? `, thay đổi ${item.change}` : ""}`).join("; ")
+    : "Các mặt hàng ổn định, chưa ghi nhận mức tăng hoặc giảm nổi bật.";
+  const tableRows = normalized.map(item =>
+    `| ${item.name} | ${item.price} | ${item.change || "0"} |`
+  ).join("\n");
+
+  return {
+    title: `Giá nông sản hôm nay ${dateLabel}`,
+    summary: `Bảng giá nông sản cập nhật ngày ${dateLabel}. ${highlights}.`,
+    body: [
+      `Bản tin tổng hợp giá nông sản cập nhật ngày ${dateLabel}. Số liệu dưới đây chỉ mang tính tham khảo và có thể thay đổi theo khu vực, khối lượng giao dịch và thời điểm cập nhật.`,
+      `Một số biến động nổi bật: ${highlights}.`,
+      `| Nông sản | Giá tham khảo | Thay đổi |\n|---|---:|---:|\n${tableRows}`,
+      "Người nông dân, thương lái và doanh nghiệp nên đối chiếu trực tiếp với chợ đầu mối, cơ sở thu mua và đơn vị cung cấp trước khi giao dịch."
+    ].join("\n\n"),
+    category: "Giá nông sản",
+    keywords: ["giá nông sản", "giá hôm nay", normalized[0]?.name, normalized[1]?.name].filter(Boolean).slice(0, 8),
+    tags: ["Giá nông sản", dateLabel]
+  };
+}
+
 export function normalizeArticleTerms(values, limit, maxLength) {
   if (!Array.isArray(values)) return [];
   const seen = new Set();

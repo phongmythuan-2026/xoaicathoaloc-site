@@ -4,6 +4,7 @@ import {
   decryptSecret,
   encryptSecret,
   extractArticleImage,
+  buildDailyPriceArticle,
   hashPassword,
   json,
   normalizeArticleTerms,
@@ -115,6 +116,18 @@ test("parses market price HTML tables", () => {
     { name: "Cà phê Robusta", price: "70.400", change: "400" },
     { name: "Sầu riêng", price: "51.000", change: "0" }
   ]);
+});
+
+test("builds one professional daily market article", () => {
+  const article = buildDailyPriceArticle("29/11/2026", [
+    { name: "Cà phê Robusta", price: "70.400", change: "400" },
+    { name: "Sầu riêng", price: "51.000", change: "0" }
+  ]);
+  assert.equal(article.title, "Giá nông sản hôm nay 29/11/2026");
+  assert.equal(article.category, "Giá nông sản");
+  assert.match(article.body, /\| Nông sản \| Giá tham khảo \| Thay đổi \|/);
+  assert.match(article.body, /Cà phê Robusta/);
+  assert.equal(article.tags.length, 2);
 });
 
 test("extracts public HTTPS article links from HTML headings", () => {

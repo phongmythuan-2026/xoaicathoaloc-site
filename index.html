@@ -302,6 +302,18 @@
     .article-detail-sources h3 { margin: 0 0 10px; color: #42634a; font-size: 13px; }
     .article-detail-sources ul { display: grid; gap: 8px; margin: 0; padding-left: 19px; color: #59665c; font-size: 13px; }
     .article-detail-sources a { color: #34704a; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+    .market-price-panel { overflow: hidden; border: 1px solid #dfe7dc; border-radius: 10px; background: white; box-shadow: 0 10px 30px rgba(32,54,41,.05); }
+    .market-price-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #edf0ec; }
+    .market-price-head strong { color: #2f5d43; font-size: 14px; }
+    .market-price-head a { color: #34704a; font-size: 12px; font-weight: 700; }
+    .market-price-table-wrap { max-height: 560px; overflow: auto; }
+    .market-price-table { width: 100%; border-collapse: collapse; }
+    .market-price-table th { position: sticky; z-index: 1; top: 0; padding: 11px 16px; border-bottom: 1px solid #dde5da; background: #f2f6ef; color: #667367; text-align: left; font-size: 11px; text-transform: uppercase; }
+    .market-price-table td { padding: 12px 16px; border-bottom: 1px solid #eef1ec; color: #4d5b51; font-size: 13px; }
+    .market-price-table td:nth-child(n+2) { text-align: right; }
+    .market-price-table tr:last-child td { border-bottom: 0; }
+    .market-price-positive { color: #25845a; font-weight: 800; }
+    .market-price-negative { color: #b95c4d; font-weight: 800; }
     .modal-label { display: grid; gap: 6px; color: #637065; font-size: 10px; font-weight: 700; }
     .modal-label textarea { min-height: 75px; padding: 10px; resize: vertical; }
     .toast { position: fixed; z-index: 90; right: 22px; bottom: 22px; max-width: min(380px, calc(100% - 44px)); padding: 12px 16px; border: 1px solid #dce7dc; border-radius: 8px; background: white; color: #385b40; box-shadow: var(--shadow); font-size: 11px; line-height: 1.5; animation: toast-in .2s ease; }
@@ -581,7 +593,11 @@
       ).join("");
       const ticker = `<div class="ticker" id="price-ticker"><div class="wrap ticker-inner"><span class="ticker-label">Thị trường hôm nay</span>${tickerItems || `<span class="ticker-note">Chưa có dữ liệu giá xác thực</span>`}<span class="ticker-note">Nguồn: ${safe(marketPrices[0]?.source_name || "Chưa cập nhật")}</span></div></div>`;
       const priceTable = marketPrices.length
-        ? `<div class="article-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${marketPrices.map(item => `<article class="article-card"><div class="article-body"><div class="article-meta"><span>${safe(item.updated_at ? new Date(item.updated_at).toLocaleDateString("vi-VN") : "")}</span></div><h3>${safe(item.name)}</h3><p><strong>${safe(item.price)}</strong>${item.change ? `<br>Thay đổi: ${safe(item.change)}` : ""}</p><a class="read-more" href="${safe(item.source_url)}" target="_blank" rel="noopener noreferrer">Nguồn tham khảo ${icons.arrow}</a></div></article>`).join("")}</div>`
+        ? `<section class="market-price-panel"><div class="market-price-head"><strong>Giá tham chiếu hôm nay</strong><a href="${safe(marketPrices[0].source_url)}" target="_blank" rel="noopener noreferrer">Nguồn: ${safe(marketPrices[0].source_name)} ↗</a></div><div class="market-price-table-wrap"><table class="market-price-table"><thead><tr><th>Nông sản</th><th>Giá tham khảo</th><th>Thay đổi</th></tr></thead><tbody>${marketPrices.map(item => {
+          const changeNumber = Number(String(item.change || "0").replace(/[^\d.-]/g, ""));
+          const changeClass = changeNumber > 0 ? "market-price-positive" : changeNumber < 0 ? "market-price-negative" : "";
+          return `<tr><td>${safe(item.name)}</td><td>${safe(item.price)}</td><td class="${changeClass}">${safe(item.change || "0")}</td></tr>`;
+        }).join("")}</tbody></table></div></section>`
         : `<div class="empty-state">Chưa có bảng giá nông sản. Chạy agent để cập nhật từ Nhà Bè Agri.</div>`;
       const main = priceCategory
         ? `<main><section class="section" id="gia-nong-san"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">Giá cả nông sản</span><h2>Bản tin giá nông sản</h2><p class="muted">Bảng giá tham chiếu và bài viết được xếp vào chuyên mục Giá nông sản.</p></div></div>${priceTable}<div class="article-grid" style="margin-top:24px">${articleGrid(article => article.category === "Giá nông sản", "Hiện chưa có bản tin thuộc chuyên mục Giá nông sản.")}</div></div></section></main>`
