@@ -8,6 +8,7 @@ import {
   parseFeed,
   slugify,
   validateFeedUrl,
+  validatePhoneNumber,
   verifyPassword,
   verifyTotp
 } from "../src/security.js";
@@ -37,6 +38,25 @@ test("parses RSS entries, strips markup and decodes entities", () => {
   assert.equal(entries[0].summary, "Nội dung & thông tin nguồn.");
 });
 
+test("extracts HTTPS images from RSS media and article excerpts", () => {
+  const entries = parseFeed(`<rss><channel>
+    <item><title>Tin có ảnh</title><link>https://news.example.vn/a</link>
+      <description><![CDATA[<p>Nội dung đủ dài cho nguồn tin.</p>]]></description>
+      <enclosure url="https://cdn.example.vn/a.jpg?size=large&amp;v=2" type="image/jpeg"/>
+    </item>
+    <item><title>Tin có ảnh trong mô tả</title><link>https://news.example.vn/b</link>
+      <description><![CDATA[<p>Nội dung</p><img src="https://cdn.example.vn/b.webp">]]></description>
+    </item>
+    <item><title>Tin ảnh không an toàn</title><link>https://news.example.vn/c</link>
+      <description><![CDATA[<p>Nội dung</p><img src="http://cdn.example.vn/c.jpg">]]></description>
+    </item>
+  </channel></rss>`);
+
+  assert.equal(entries[0].image, "https://cdn.example.vn/a.jpg?size=large&v=2");
+  assert.equal(entries[1].image, "https://cdn.example.vn/b.webp");
+  assert.equal(entries[2].image, null);
+});
+
 test("parses Atom alternate links and skips non-HTTPS links", () => {
   const entries = parseFeed(`<feed>
     <entry><title>Bài hợp lệ</title><link rel="alternate" href="https://news.example.vn/a"/>
@@ -53,6 +73,13 @@ test("rejects insecure or private feed URLs", () => {
   assert.throws(() => validateFeedUrl("http://news.example.vn/rss"));
   assert.throws(() => validateFeedUrl("https://127.0.0.1/rss"));
   assert.equal(validateFeedUrl("https://news.example.vn/rss"), "https://news.example.vn/rss");
+});
+
+test("validates optional contact phone numbers", () => {
+  assert.equal(validatePhoneNumber("+84 (912) 345-678"), "+84 (912) 345-678");
+  assert.equal(validatePhoneNumber(""), "");
+  assert.throws(() => validatePhoneNumber("call-me"));
+  assert.throws(() => validatePhoneNumber("123"));
 });
 
 test("verifies Authenticator TOTP codes with the RFC 6238 test vector", async () => {

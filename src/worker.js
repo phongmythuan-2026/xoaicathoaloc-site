@@ -13,6 +13,7 @@ import {
   sha256,
   slugify,
   validateFeedUrl,
+  validatePhoneNumber,
   validatePassword,
   verifyPassword,
   verifyTotp
@@ -25,7 +26,6 @@ const DEFAULT_MAX_AI_CALLS_DAILY = 6;
 const MAX_FEED_BYTES = 1_000_000;
 const MAX_FEED_REDIRECTS = 3;
 const MAX_ARTICLE_BODY_LENGTH = 5_000;
-const PUBLIC_IMAGE = "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=900&q=80";
 
 function nowSeconds() {
   return Math.floor(Date.now() / 1000);
@@ -350,7 +350,7 @@ function publicArticle(row) {
     summary: row.summary,
     body: row.body,
     category: row.category,
-    image: row.image_url || PUBLIC_IMAGE,
+    image: row.image_url || null,
     publishedAt: row.published_at,
     sources: row.sources || []
   };
@@ -643,9 +643,10 @@ async function saveGeneratedArticle(env, candidates, draft) {
   const collision = await env.DB.prepare("SELECT 1 FROM articles WHERE slug = ?").bind(slug).first();
   if (collision) slug = `${slug}-${crypto.randomUUID().slice(0, 8)}`;
   const id = crypto.randomUUID();
+  const imageUrl = candidates.find(({ item }) => item.image)?.item.image || null;
   await env.DB.prepare(
     `INSERT INTO articles (id, slug, title, summary, body, category, image_url, status, published_at)
-     VALUES (?, ?, ?, ?, ?, ?, NULL, ?, CASE WHEN ? = 1 THEN CURRENT_TIMESTAMP ELSE NULL END)`
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 1 THEN CURRENT_TIMESTAMP ELSE NULL END)`
   ).bind(
     id,
     slug,
@@ -653,6 +654,7 @@ async function saveGeneratedArticle(env, candidates, draft) {
     draft.summary,
     draft.body,
     candidates[0].source.category || draft.category,
+    imageUrl,
     canAutoPublish ? "published" : "review",
     canAutoPublish ? 1 : 0
   ).run();
@@ -813,6 +815,57 @@ async function updatePublishingMode(request, env, user) {
   return json({ mode: body.mode });
 }
 
+async function getContactSettings(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT key, value FROM settings WHERE key IN ('contact_phone', 'contact_zalo', 'contact_messenger', 'contact_email')"
+  ).all();
+  const values = Object.fromEntries(results.map(row => [row.key, row.value]));
+  return {
+    phone: values.contact_phone || "",
+    zalo: values.contact_zalo || "",
+    messenger: values.contact_messenger || "",
+    email: values.contact_email || ""
+  };
+}
+
+function validateContactUrl(value, label, allowedHosts) {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  if (text.length > 500) throw new HttpError(400, `${label} vượt quá độ dài cho phép.`);
+  let url;
+  try {
+    url = new URL(text);
+  } catch {
+    throw new HttpError(400, `${label} cần là một URL HTTPS hợp lệ.`);
+  }
+  if (url.protocol !== "https:" || url.username || url.password || !allowedHosts.includes(url.hostname.toLowerCase())) {
+    throw new HttpError(400, `${label} chỉ được dùng URL HTTPS chính thức.`);
+  }
+  return url.href;
+}
+
+async function updateContactSettings(request, env, user) {
+  if (user.role !== "owner") throw new HttpError(403, "Chỉ chủ sở hữu mới được đổi thông tin liên hệ.");
+  const body = await readJson(request);
+  const contact = {
+    phone: validatePhoneNumber(body.phone),
+    zalo: validateContactUrl(body.zalo, "Zalo", ["zalo.me", "chat.zalo.me"]),
+    messenger: validateContactUrl(body.messenger, "Messenger", ["m.me", "facebook.com", "www.facebook.com"]),
+    email: String(body.email || "").trim().toLowerCase()
+  };
+  if (contact.email.length > 254 || (contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email))) {
+    throw new HttpError(400, "Địa chỉ email liên hệ không hợp lệ.");
+  }
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO settings (key, value) VALUES ('contact_phone', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(contact.phone),
+    env.DB.prepare("INSERT INTO settings (key, value) VALUES ('contact_zalo', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(contact.zalo),
+    env.DB.prepare("INSERT INTO settings (key, value) VALUES ('contact_messenger', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(contact.messenger),
+    env.DB.prepare("INSERT INTO settings (key, value) VALUES ('contact_email', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(contact.email)
+  ]);
+  await createAudit(env, user.id, "contact_settings_updated", "settings", "contact");
+  return json(contact);
+}
+
 async function uploadMedia(request, env, user) {
   if (!["owner", "editor"].includes(user.role)) throw new HttpError(403, "Bạn không có quyền tải ảnh lên.");
   if (!env.MEDIA) throw new HttpError(503, "R2 chưa được cấu hình.");
@@ -881,6 +934,7 @@ async function handleApi(request, env, ctx) {
   if (path === "/api/auth/logout" && method === "POST") return logout(request, env);
 
   if (path === "/api/articles" && method === "GET") return json(await listPublicArticles(env));
+  if (path === "/api/site/contact" && method === "GET") return json(await getContactSettings(env));
   const publicDetail = path.match(/^\/api\/articles\/([a-z0-9-]+)$/);
   if (publicDetail && method === "GET") {
     const article = await publicArticleDetail(env, publicDetail[1]);
@@ -955,6 +1009,11 @@ async function handleApi(request, env, ctx) {
   if (path === "/api/admin/settings/publishing" && method === "PUT") {
     assertSameOrigin(request, env);
     return updatePublishingMode(request, env, user);
+  }
+  if (path === "/api/admin/settings/contact" && method === "GET") return json(await getContactSettings(env));
+  if (path === "/api/admin/settings/contact" && method === "PUT") {
+    assertSameOrigin(request, env);
+    return updateContactSettings(request, env, user);
   }
   if (path === "/api/admin/media" && method === "POST") {
     assertSameOrigin(request, env);

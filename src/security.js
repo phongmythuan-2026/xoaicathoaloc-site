@@ -211,6 +211,16 @@ export function validatePassword(password) {
   }
 }
 
+export function validatePhoneNumber(value) {
+  const phone = String(value || "").trim();
+  if (!phone) return "";
+  const digits = phone.replace(/\D/g, "");
+  if (phone.length > 24 || !/^\+?[0-9][0-9().\s-]*$/.test(phone) || digits.length < 7 || digits.length > 15) {
+    throw new HttpError(400, "Số điện thoại cần có từ 7 đến 15 chữ số.");
+  }
+  return phone;
+}
+
 export function validateFeedUrl(value) {
   let url;
   try {
@@ -274,6 +284,43 @@ function entryLink(fragment) {
   return href || tagText(fragment, ["link", "guid", "id"]);
 }
 
+function entryImage(fragment) {
+  const mediaTags = /<(enclosure|media:content|media:thumbnail)\b([^>]*)\/?\s*>/gi;
+  let match;
+  while ((match = mediaTags.exec(fragment))) {
+    const attributes = match[2];
+    const url = attributes.match(/\b(?:url|href)=["']([^"']+)["']/i)?.[1];
+    if (!url) continue;
+    const type = attributes.match(/\btype=["']([^"']+)["']/i)?.[1] || "";
+    const medium = attributes.match(/\bmedium=["']([^"']+)["']/i)?.[1] || "";
+    const hasImageExtension = /\.(?:avif|gif|jpe?g|png|webp)(?:[?#]|$)/i.test(url);
+    if (
+      match[1].toLowerCase() !== "media:thumbnail" &&
+      !type.toLowerCase().startsWith("image/") &&
+      medium.toLowerCase() !== "image" &&
+      !hasImageExtension
+    ) continue;
+    try {
+      const parsed = new URL(decodeXmlText(url));
+      if (parsed.protocol === "https:" && !parsed.username && !parsed.password) return parsed.href.slice(0, 2048);
+    } catch {
+      continue;
+    }
+  }
+  const imageTags = /<img\b([^>]*)>/gi;
+  while ((match = imageTags.exec(fragment))) {
+    const src = match[1].match(/\bsrc=["']([^"']+)["']/i)?.[1];
+    if (!src) continue;
+    try {
+      const parsed = new URL(decodeXmlText(src));
+      if (parsed.protocol === "https:" && !parsed.username && !parsed.password) return parsed.href.slice(0, 2048);
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
 export function parseFeed(xml, limit = 20) {
   const entries = [];
   const pattern = /<(item|entry)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
@@ -296,7 +343,8 @@ export function parseFeed(xml, limit = 20) {
         title: title.slice(0, 300),
         url: parsed.href,
         summary: summary.slice(0, 3000),
-        publishedAt: publishedAt.slice(0, 80)
+        publishedAt: publishedAt.slice(0, 80),
+        image: entryImage(fragment)
       });
     } catch {
       continue;
