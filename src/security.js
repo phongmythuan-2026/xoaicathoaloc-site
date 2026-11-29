@@ -321,6 +321,25 @@ function entryImage(fragment) {
   return null;
 }
 
+export function extractArticleImage(html) {
+  const tags = html.matchAll(/<meta\b[^>]*>/gi);
+  for (const [tag] of tags) {
+    const getAttribute = name => tag.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));
+    const property = getAttribute("property") || getAttribute("name");
+    const key = (property?.[1] || property?.[2] || property?.[3] || "").toLowerCase();
+    if (!["og:image", "og:image:url", "twitter:image"].includes(key)) continue;
+    const content = getAttribute("content");
+    const value = content?.[1] || content?.[2] || content?.[3] || "";
+    try {
+      const parsed = new URL(decodeXmlText(value));
+      if (parsed.protocol === "https:" && !parsed.username && !parsed.password) return parsed.href.slice(0, 2048);
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
 export function parseFeed(xml, limit = 20) {
   const entries = [];
   const pattern = /<(item|entry)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;

@@ -187,7 +187,10 @@
     .data-table th { padding: 11px 14px; border-bottom: 1px solid #edf0ec; color: #99a199; text-align: left; font-size: 8px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
     .data-table td { padding: 12px 14px; border-bottom: 1px solid #f0f2ef; color: #606d63; font-size: 10px; }
     .data-table tr:last-child td { border-bottom: 0; }
-    .table-title { max-width: 310px; overflow: hidden; color: #344438; font-size: 10px; font-weight: 700; text-overflow: ellipsis; }
+    .article-title-cell { display: flex; min-width: 260px; align-items: center; gap: 10px; }
+    .article-row-thumb { width: 56px; height: 40px; flex: 0 0 auto; border-radius: 4px; background: linear-gradient(135deg, #e6eee4, #f3edda 55%, #dce8df); object-fit: cover; }
+    .article-row-thumb-placeholder { display: block; }
+    .table-title { max-width: 260px; overflow: hidden; color: #344438; font-size: 10px; font-weight: 700; text-overflow: ellipsis; }
     .table-secondary { margin-top: 4px; color: #9aa29a; font-size: 8px; }
     .badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 20px; background: #edf5ed; color: #398052; font-size: 8px; font-weight: 800; }
     .badge::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ""; }
@@ -276,6 +279,24 @@
     .modal-head h2 { margin: 0; color: #2d4033; font-size: 14px; }
     .modal-body { display: grid; gap: 13px; padding: 18px 19px; }
     .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 0 19px 18px; }
+    .modal.article-detail-modal { width: min(760px, 100%); }
+    .article-detail-modal .modal-head { padding: 22px 28px; }
+    .article-detail-modal .modal-head h2 { font-size: clamp(20px, 3vw, 28px); line-height: 1.25; }
+    .article-detail-modal .modal-body { gap: 20px; padding: 24px 28px; }
+    .article-detail-modal .modal-foot button[type="button"] { display: none; }
+    .article-detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: #78847b; font-size: 12px; }
+    .article-detail-category { padding: 5px 9px; border-radius: 20px; background: #edf4ec; color: #3c7650; font-size: 10px; font-weight: 800; }
+    .article-detail-hero { width: 100%; max-height: 330px; margin: 0; overflow: hidden; border-radius: 8px; background: linear-gradient(135deg, #e6eee4, #f3edda 55%, #dce8df); }
+    .article-detail-hero img { display: block; width: 100%; max-height: 330px; object-fit: cover; }
+    .article-detail-no-image { display: grid; min-height: 170px; place-items: center; color: #7d8b7e; font-size: 13px; }
+    .article-detail-summary { margin: 0; padding: 15px 18px; border-left: 3px solid #78a17a; border-radius: 0 6px 6px 0; background: #f5f8f2; color: #425748; font-size: 16px; font-weight: 600; line-height: 1.65; }
+    .article-detail-copy { color: #4b584e; font-size: 15px; line-height: 1.85; }
+    .article-detail-copy p { margin: 0 0 1.15em; }
+    .article-detail-copy p:last-child { margin-bottom: 0; }
+    .article-detail-sources { padding: 16px 18px; border: 1px solid #e4eadf; border-radius: 8px; background: #f8fbf6; }
+    .article-detail-sources h3 { margin: 0 0 10px; color: #42634a; font-size: 13px; }
+    .article-detail-sources ul { display: grid; gap: 8px; margin: 0; padding-left: 19px; color: #59665c; font-size: 13px; }
+    .article-detail-sources a { color: #34704a; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
     .modal-label { display: grid; gap: 6px; color: #637065; font-size: 10px; font-weight: 700; }
     .modal-label textarea { min-height: 75px; padding: 10px; resize: vertical; }
     .toast { position: fixed; z-index: 90; right: 22px; bottom: 22px; max-width: min(380px, calc(100% - 44px)); padding: 12px 16px; border: 1px solid #dce7dc; border-radius: 8px; background: white; color: #385b40; box-shadow: var(--shadow); font-size: 11px; line-height: 1.5; animation: toast-in .2s ease; }
@@ -513,6 +534,26 @@
     const sendJson = (method, body, headers = {}) => ({ method, headers, body: JSON.stringify(body) });
     const articleDate = (value) => value ? new Date(value).toLocaleDateString("vi-VN") : "";
     const brand = (admin) => `<a class="brand" href="#" data-action="home"><span class="brand-mark">${icons.mango}</span><span class="brand-copy"><span class="brand-name">Xoài Cát Hòa Lộc</span><span class="brand-caption">${admin ? "TRUNG TÂM ĐIỀU HÀNH" : "Chuyện mùa màng miền Tây"}</span></span></a>`;
+    const articleParagraphs = value => String(value || "")
+      .replace(/\r\n?/g, "\n")
+      .replace(/([.!?])\s*,\s*(?=[A-ZÀ-Ỹ])/g, "$1\n\n")
+      .split(/\n+/)
+      .map(paragraph => paragraph.trim())
+      .filter(Boolean);
+    function showArticleDetail(article) {
+      const paragraphs = articleParagraphs(article.body || article.summary)
+        .map(paragraph => `<p>${safe(paragraph)}</p>`)
+        .join("");
+      const sources = (article.sources || [])
+        .map(source => `<li><a href="${safe(source.url)}" target="_blank" rel="noopener noreferrer">${safe(source.title)}</a></li>`)
+        .join("");
+      const image = article.image
+        ? `<figure class="article-detail-hero"><img src="${safe(article.image)}" alt="${safe(article.title)}" referrerpolicy="no-referrer"></figure>`
+        : `<div class="article-detail-hero article-detail-no-image">Chưa có ảnh minh họa</div>`;
+      const content = `<div class="article-detail-meta"><span class="article-detail-category">${safe(article.category)}</span><span>${safe(articleDate(article.publishedAt))}</span><span>4 phút đọc</span></div>${image}<p class="article-detail-summary">${safe(article.summary)}</p><div class="article-detail-copy">${paragraphs}</div><section class="article-detail-sources"><h3>Nguồn tham khảo</h3><ul>${sources || "<li>Chưa có nguồn được lưu.</li>"}</ul></section>`;
+      showModal(article.title, content, "Đóng", "article-detail-modal");
+      document.getElementById("modal-form").dataset.kind = "close";
+    }
     const articleCard = (article, i) => `<article class="article-card"><div class="article-image${article.image ? "" : " article-image-placeholder"}">${article.image ? `<img src="${safe(article.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span class="article-tag">${safe(article.category)}</span></div><div class="article-body"><div class="article-meta"><span>${safe(articleDate(article.publishedAt))}</span><span class="dot"></span><span>4 phút đọc</span></div><h3>${safe(article.title)}</h3><p>${safe(article.summary)}</p><a class="read-more" href="/?article=${encodeURIComponent(article.slug)}" data-action="article" data-index="${i}">Đọc bài viết ${icons.arrow}</a></div></article>`;
     const articleGrid = predicate => {
       const matching = articles
@@ -558,7 +599,10 @@
     const articleRows = () => adminArticles.length ? adminArticles.map(article => {
       const status = article.status === "published" ? "Đã xuất bản" : article.status === "review" ? "Chờ duyệt" : "Bản nháp";
       const badge = article.status === "draft" ? "badge-draft" : article.status === "review" ? "badge-review" : "";
-      return `<tr><td><div class="table-title">${safe(article.title)}</div><div class="table-secondary">/${safe(article.slug)}</div></td><td>${safe(article.category)}</td><td><span class="badge ${badge}">${status}</span></td><td>${safe(articleDate(article.created_at))}</td><td><button class="row-action" data-action="review" data-id="${safe(article.id)}">Mở bài viết</button></td></tr>`;
+      const thumbnail = article.image_url
+        ? `<img class="article-row-thumb" src="${safe(article.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+        : `<span class="article-row-thumb article-row-thumb-placeholder" aria-label="Chưa có ảnh"></span>`;
+      return `<tr><td><div class="article-title-cell">${thumbnail}<div><div class="table-title">${safe(article.title)}</div><div class="table-secondary">/${safe(article.slug)}</div></div></div></td><td>${safe(article.category)}</td><td><span class="badge ${badge}">${status}</span></td><td>${safe(articleDate(article.created_at))}</td><td><button class="row-action" data-action="review" data-id="${safe(article.id)}">Mở bài viết</button></td></tr>`;
     }).join("") : `<tr><td colspan="5"><div class="empty-state">Chưa có bài viết trong cơ sở dữ liệu.</div></td></tr>`;
     function overviewPage() {
       return `<div class="page-title-row"><div><h1>Xin chào, ${safe(currentAdmin?.displayName || "quản trị viên")} 👋</h1><div class="page-subtitle">Số liệu hiện lấy trực tiếp từ cơ sở dữ liệu.</div></div><div class="title-actions"><button class="btn btn-outline btn-small" data-action="view-site">${icons.arrow} Xem trang tin</button>${["owner", "editor"].includes(currentAdmin?.role) ? `<button class="btn btn-small" data-action="run-agent">${icons.bot} Chạy agent ngay</button>` : ""}</div></div>
@@ -625,8 +669,8 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => root.innerHTML = "", 3400);
     }
-    function showModal(title, body, submitLabel = "Lưu") {
-      document.getElementById("modal-root").innerHTML = `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-label="${safe(title)}"><div class="modal-head"><h2>${safe(title)}</h2><button class="icon-btn" data-action="close-modal" aria-label="Đóng">${icons.close}</button></div><form id="modal-form"><div class="modal-body">${body}</div><div class="modal-foot"><button class="btn btn-outline btn-small" type="button" data-action="close-modal">Hủy</button><button class="btn btn-small" type="submit">${safe(submitLabel)}</button></div></form></section></div>`;
+    function showModal(title, body, submitLabel = "Lưu", modalClass = "") {
+      document.getElementById("modal-root").innerHTML = `<div class="modal-backdrop" data-action="close-modal"><section class="modal ${safe(modalClass)}" role="dialog" aria-modal="true" aria-label="${safe(title)}"><div class="modal-head"><h2>${safe(title)}</h2><button class="icon-btn" data-action="close-modal" aria-label="Đóng">${icons.close}</button></div><form id="modal-form"><div class="modal-body">${body}</div><div class="modal-foot"><button class="btn btn-outline btn-small" type="button" data-action="close-modal">Hủy</button><button class="btn btn-small" type="submit">${safe(submitLabel)}</button></div></form></section></div>`;
     }
     async function refreshAdminData() {
       const [overview, articlesData, sourcesData, runsData, settingsData, resourcesData, contactData] = await Promise.all([
@@ -703,8 +747,12 @@
           try {
             const result = await api("/api/admin/articles/backfill-images", sendJson("POST", {}));
             articles = await api("/api/articles");
-            const errorNote = result.errors.length ? ` Có ${result.errors.length} nguồn không tải được.` : "";
-            toast(`Đã cập nhật ảnh cho ${result.updated} bài; đã kiểm tra ${result.checked} bài.${errorNote}`);
+            await refreshAdminData();
+            const incompleteNote = result.unmatched ? ` Còn ${result.unmatched} bài chưa tìm thấy ảnh.` : "";
+            const deferredNote = result.deferredPages ? ` Còn ${result.deferredPages} liên kết nguồn chưa kiểm tra; bấm lại để tiếp tục.` : "";
+            const errorNote = result.errors.length ? ` ${result.errors.length} nguồn/trang không tải được.` : "";
+            toast(`Đã cập nhật ${result.updated}/${result.checked} ảnh (RSS ${result.matchedRss}, trang bài viết ${result.matchedPages}).${incompleteNote}${deferredNote}${errorNote}`);
+            render();
           } finally {
             actionEl.disabled = false;
           }
@@ -741,10 +789,7 @@
         else if (action === "article") {
           const article = articles[Number(actionEl.dataset.index)];
           if (!article) throw new Error("Không tìm thấy bài viết.");
-          const sources = (article.sources || []).map(source => `<li><a href="${safe(source.url)}" target="_blank" rel="noopener noreferrer">${safe(source.title)}</a></li>`).join("");
-          const content = `<p style="white-space:pre-wrap;color:#68756b;font-size:14px;line-height:1.7">${safe(article.body || article.summary)}</p><div class="security-banner">${icons.shield}<div><strong>Nguồn tham khảo</strong><ul>${sources || "<li>Chưa có nguồn được lưu.</li>"}</ul></div></div>`;
-          showModal(article.title, content, "Đóng");
-          document.getElementById("modal-form").dataset.kind = "close";
+          showArticleDetail(article);
         }
         else if (action === "filter") {
           const filter = actionEl.dataset.filter;
@@ -908,8 +953,7 @@
       api(`/api/articles/${encodeURIComponent(slug)}`).then(article => {
         articles = [article, ...articles.filter(existing => existing.slug !== article.slug)];
         render();
-        showModal(article.title, `<p style="white-space:pre-wrap;color:#68756b;font-size:14px;line-height:1.7">${safe(article.body)}</p>`, "Đóng");
-        document.getElementById("modal-form").dataset.kind = "close";
+        showArticleDetail(article);
       }).catch(() => { history.replaceState(null, "", window.location.pathname); });
     }
   </script>

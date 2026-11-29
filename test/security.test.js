@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   decryptSecret,
   encryptSecret,
+  extractArticleImage,
   hashPassword,
   json,
   parseFeed,
@@ -55,6 +56,17 @@ test("extracts HTTPS images from RSS media and article excerpts", () => {
   assert.equal(entries[0].image, "https://cdn.example.vn/a.jpg?size=large&v=2");
   assert.equal(entries[1].image, "https://cdn.example.vn/b.webp");
   assert.equal(entries[2].image, null);
+});
+
+test("extracts HTTPS social preview images from article pages", () => {
+  assert.equal(
+    extractArticleImage(`<meta property="og:image" content="https://cdn.example.vn/a.jpg?x=1&amp;y=2">`),
+    "https://cdn.example.vn/a.jpg?x=1&y=2"
+  );
+  assert.equal(
+    extractArticleImage(`<meta name='twitter:image' content='http://cdn.example.vn/a.jpg'>`),
+    null
+  );
 });
 
 test("parses Atom alternate links and skips non-HTTPS links", () => {
