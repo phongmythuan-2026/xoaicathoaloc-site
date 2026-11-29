@@ -344,6 +344,54 @@ export function extractArticleImage(html) {
   return null;
 }
 
+export function parseMarketPriceTable(html) {
+  const rows = [];
+  for (const match of String(html || "").matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...match[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/gi)]
+      .map(cell => decodeXmlText(cell[1]))
+      .filter(Boolean);
+    if (cells.length < 2) continue;
+    const name = cells[0].replace(/<[^>]*>/g, "").trim();
+    const price = cells[1].replace(/<[^>]*>/g, "").trim();
+    if (!name || !price || /^(tên nông sản|tên|loại)$/i.test(name)) continue;
+    if (!/[0-9]/.test(price)) continue;
+    rows.push({
+      name: name.slice(0, 120),
+      price: price.slice(0, 40),
+      change: String(cells[2] || "").replace(/<[^>]*>/g, "").trim().slice(0, 40)
+    });
+  }
+  return rows;
+}
+
+export function parseHtmlArticleLinks(html, sourceUrl, limit = 20) {
+  const entries = [];
+  const seen = new Set();
+  const base = new URL(sourceUrl);
+  for (const match of String(html || "").matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/gi)) {
+    const linkMatch = match[1].match(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);
+    if (!linkMatch) continue;
+    let url;
+    try {
+      url = new URL(linkMatch[1].replace(/&amp;/g, "&"), base).href;
+    } catch {
+      continue;
+    }
+    if (!/^https:/i.test(url) || seen.has(url)) continue;
+    seen.add(url);
+    const title = decodeXmlText(linkMatch[2]);
+    if (title.length < 10) continue;
+    entries.push({
+      title,
+      url,
+      summary: title,
+      image: null
+    });
+    if (entries.length >= limit) break;
+  }
+  return entries;
+}
+
 export function normalizeArticleTerms(values, limit, maxLength) {
   if (!Array.isArray(values)) return [];
   const seen = new Set();

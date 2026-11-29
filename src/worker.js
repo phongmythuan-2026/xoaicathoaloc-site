@@ -9,6 +9,8 @@ import {
   json,
   normalizeEmail,
   normalizeArticleTerms,
+  parseHtmlArticleLinks,
+  parseMarketPriceTable,
   parseFeed,
   randomToken,
   readJson,
@@ -489,11 +491,19 @@ async function addSource(request, env, user) {
   const feedUrl = validateFeedUrl(body.feedUrl);
   const category = stripUnsafeText(body.category, 80);
   if (!name || !category) throw new HttpError(400, "Cần nhập tên nguồn và chuyên mục.");
-  let feed;
   try {
-    feed = parseFeed(await fetchFeed(feedUrl), 1);
+    const feedItems = parseFeed(await fetchFeed(feedUrl), 1);
+    if (!feedItems.length) {
+      const html = await fetchPublicText(feedUrl, "text/html, application/xhtml+xml");
+      if (!parseHtmlArticleLinks(html, feedUrl, 1).length) {
+        throw new HttpError(502, "Không tìm thấy bài viết hoặc RSS hợp lệ.");
+      }
+    }
   } catch (error) {
-    throw new HttpError(502, `Không kiểm tra được RSS: ${String(error.message).slice(0, 120)}`);
+    const html = await fetchPublicText(feedUrl, "text/html, application/xhtml+xml");
+    if (!parseHtmlArticleLinks(html, feedUrl, 1).length) {
+      throw new HttpError(502, `Không kiểm tra được nguồn: ${String(error.message).slice(0, 120)}`);
+    }
   }
   if (!feed.length) throw new HttpError(422, "Không tìm thấy mục RSS/Atom hợp lệ trong URL này.");
   const id = crypto.randomUUID();
@@ -664,14 +674,23 @@ async function generateArticle(env, candidates) {
 }
 
 async function collectSourceItems(env, source) {
-  const xml = await fetchFeed(source.feed_url);
-  const items = parseFeed(xml, 20);
+  let items = [];
+  try {
+    items = parseFeed(await fetchFeed(source.feed_url), 20);
+  } catch {
+    const html = await fetchPublicText(source.feed_url, "text/html, application/xhtml+xml");
+    items = parseHtmlArticleLinks(html, source.feed_url, 20);
+  }
+  if (!items.length) {
+    const html = await fetchPublicText(source.feed_url, "text/html, application/xhtml+xml");
+    items = parseHtmlArticleLinks(html, source.feed_url, 20);
+  }
   const candidates = [];
   for (const item of items) {
     const duplicate = await env.DB.prepare("SELECT 1 FROM article_sources WHERE source_url = ?").bind(item.url).first();
     if (duplicate) continue;
     const sourceText = `${item.title}\n${item.summary}`;
-    if (sourceText.length < 180) continue;
+    if (sourceText.length < 40) continue;
     candidates.push({ source, item });
     break;
   }
@@ -733,10 +752,15 @@ async function runAgentWorkflow(env, triggerType, runId = crypto.randomUUID()) {
   await env.DB.prepare(
     "INSERT INTO agent_runs (id, trigger_type, status, message) VALUES (?, ?, 'running', 'Đang thu thập RSS.')"
   ).bind(runId, triggerType).run();
+  const errors = [];
+  try {
+    await refreshMarketPrices(env);
+  } catch (error) {
+    errors.push(`Giá nông sản: ${String(error.message).slice(0, 120)}`);
+  }
   let discovered = 0;
   let generated = 0;
   let published = 0;
-  const errors = [];
   try {
     const { results: sources } = await env.DB.prepare(
       "SELECT id, name, feed_url, category FROM sources WHERE enabled = 1 ORDER BY created_at LIMIT 12"
@@ -794,6 +818,32 @@ async function runAgentWorkflow(env, triggerType, runId = crypto.randomUUID()) {
        published = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?`
     ).bind(String(error.message).slice(0, 1000), discovered, generated, published, runId).run();
   }
+}
+
+async function refreshMarketPrices(env) {
+  const sourceUrl = "https://nhabeagri.com/gia-nong-san/";
+  const html = await fetchPublicText(sourceUrl, "text/html, application/xhtml+xml");
+  const prices = parseMarketPriceTable(html);
+  if (!prices.length) throw new Error("Không tìm thấy bảng giá nông sản tại nguồn Nhà Bè Agri.");
+  const statements = prices.map(price => env.DB.prepare(
+    `INSERT INTO market_prices (name, price, change, source_name, source_url, updated_at)
+     VALUES (?, ?, ?, 'Nhà Bè Agri', ?, CURRENT_TIMESTAMP)
+     ON CONFLICT(name) DO UPDATE SET
+       price = excluded.price,
+       change = excluded.change,
+       source_name = excluded.source_name,
+       source_url = excluded.source_url,
+       updated_at = CURRENT_TIMESTAMP`
+  ).bind(price.name, price.price, price.change, sourceUrl));
+  await env.DB.batch(statements);
+  return prices.length;
+}
+
+async function listMarketPrices(env) {
+  const result = await env.DB.prepare(
+    "SELECT name, price, change, source_name, source_url, updated_at FROM market_prices ORDER BY name"
+  ).all();
+  return result.results;
 }
 
 async function backfillArticleImages(env, user) {
@@ -1036,6 +1086,7 @@ async function handleApi(request, env, ctx) {
   if (path === "/api/auth/logout" && method === "POST") return logout(request, env);
 
   if (path === "/api/articles" && method === "GET") return json(await listPublicArticles(env));
+  if (path === "/api/market/prices" && method === "GET") return json(await listMarketPrices(env));
   if (path === "/api/site/contact" && method === "GET") return json(await getContactSettings(env));
   const publicDetail = path.match(/^\/api\/articles\/([a-z0-9-]+)$/);
   if (publicDetail && method === "GET") {
@@ -1089,6 +1140,15 @@ async function handleApi(request, env, ctx) {
     const runId = crypto.randomUUID();
     ctx.waitUntil(runAgentWorkflow(env, "manual", runId));
     return json({ id: runId, status: "running" }, 202);
+  }
+  if (path === "/api/admin/market/prices/refresh" && method === "POST") {
+    if (!["owner", "editor"].includes(user.role)) throw new HttpError(403, "Bạn không có quyền cập nhật giá nông sản.");
+    assertSameOrigin(request, env);
+    try {
+      return json({ count: await refreshMarketPrices(env) });
+    } catch (error) {
+      throw new HttpError(502, String(error.message).slice(0, 200));
+    }
   }
   if (path === "/api/admin/settings/publishing" && method === "GET") {
     const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'publishing_mode'").first();

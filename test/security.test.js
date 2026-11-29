@@ -7,7 +7,9 @@ import {
   hashPassword,
   json,
   normalizeArticleTerms,
+  parseHtmlArticleLinks,
   parseFeed,
+  parseMarketPriceTable,
   slugify,
   validateFeedUrl,
   validatePublicHttpsUrl,
@@ -101,6 +103,27 @@ test("validates public HTTPS image links", () => {
   assert.throws(() => validatePublicHttpsUrl("http://cdn.example.vn/image.jpg", "URL ảnh"));
   assert.throws(() => validatePublicHttpsUrl("https://localhost/image.jpg", "URL ảnh"));
   assert.throws(() => validatePublicHttpsUrl("https://localhost./image.jpg", "URL ảnh"));
+});
+
+test("parses market price HTML tables", () => {
+  const prices = parseMarketPriceTable(`
+    <table><tr><th>Tên nông sản</th><th>Giá (Đ/KG)</th><th>Thay đổi</th></tr>
+    <tr><td>Cà phê Robusta</td><td>70.400</td><td>400</td></tr>
+    <tr><td>Sầu riêng</td><td>51.000</td><td>0</td></tr></table>
+  `);
+  assert.deepEqual(prices, [
+    { name: "Cà phê Robusta", price: "70.400", change: "400" },
+    { name: "Sầu riêng", price: "51.000", change: "0" }
+  ]);
+});
+
+test("extracts public HTTPS article links from HTML headings", () => {
+  const entries = parseHtmlArticleLinks(`
+    <h3><a href="../vn/tID28311_gia-ca-phe.html">Giá cà phê tăng tại Tây Nguyên</a></h3>
+  `, "https://thitruongnongsan.gov.vn/vn/default.aspx");
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].title, "Giá cà phê tăng tại Tây Nguyên");
+  assert.equal(entries[0].url, "https://thitruongnongsan.gov.vn/vn/tID28311_gia-ca-phe.html");
 });
 
 test("validates optional contact phone numbers", () => {
