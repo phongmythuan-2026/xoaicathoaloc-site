@@ -742,6 +742,60 @@ async function runAgentWorkflow(env, triggerType, runId = crypto.randomUUID()) {
   }
 }
 
+async function backfillArticleImages(env, user) {
+  const [articles, sources] = await Promise.all([
+    env.DB.prepare(
+      `SELECT a.id, s.source_url
+       FROM articles a JOIN article_sources s ON s.article_id = a.id
+       WHERE a.status = 'published' AND (a.image_url IS NULL OR a.image_url = '')
+       ORDER BY a.published_at DESC LIMIT 100`
+    ).all(),
+    env.DB.prepare(
+      `SELECT DISTINCT s.id, s.name, s.feed_url
+       FROM sources s JOIN article_sources refs ON refs.source_id = s.id
+       JOIN articles a ON a.id = refs.article_id
+       WHERE a.status = 'published' AND (a.image_url IS NULL OR a.image_url = '')`
+    ).all()
+  ]);
+  const imagesByUrl = new Map();
+  const errors = [];
+  const feedResults = await Promise.all(sources.results.map(async source => {
+    try {
+      return { source, entries: parseFeed(await fetchFeed(source.feed_url), 100) };
+    } catch (error) {
+      return { source, error: String(error.message).slice(0, 120) };
+    }
+  }));
+  for (const result of feedResults) {
+    if (result.error) {
+      errors.push(`${result.source.name}: ${result.error}`);
+      continue;
+    }
+    for (const entry of result.entries) {
+      if (entry.image) imagesByUrl.set(entry.url, entry.image);
+    }
+  }
+  const updates = [];
+  const updatedArticles = new Set();
+  for (const article of articles.results) {
+    const image = imagesByUrl.get(article.source_url);
+    if (!image || updatedArticles.has(article.id)) continue;
+    updatedArticles.add(article.id);
+    updates.push(env.DB.prepare(
+      "UPDATE articles SET image_url = ? WHERE id = ? AND status = 'published' AND (image_url IS NULL OR image_url = '')"
+    ).bind(image, article.id));
+  }
+  if (updates.length) {
+    await env.DB.batch(updates);
+    await createAudit(env, user.id, "article_images_backfilled", "articles");
+  }
+  return json({
+    updated: updates.length,
+    checked: articles.results.length,
+    errors
+  });
+}
+
 async function adminOverview(env) {
   const [published, review, sources, runs] = await Promise.all([
     env.DB.prepare("SELECT COUNT(*) AS count FROM articles WHERE status = 'published'").first(),
@@ -968,6 +1022,11 @@ async function handleApi(request, env, ctx) {
     return json(await listAdminArticles(env, url.searchParams.get("status")));
   }
   if (path === "/api/admin/articles" && method === "POST") return createManualArticle(request, env, user);
+  if (path === "/api/admin/articles/backfill-images" && method === "POST") {
+    if (!["owner", "editor"].includes(user.role)) throw new HttpError(403, "Bạn không có quyền cập nhật ảnh bài viết.");
+    assertSameOrigin(request, env);
+    return backfillArticleImages(env, user);
+  }
   const publishMatch = path.match(/^\/api\/admin\/articles\/([a-f0-9-]+)\/publish$/);
   if (publishMatch && method === "POST") {
     assertSameOrigin(request, env);

@@ -568,7 +568,7 @@
       <section class="panel" style="margin-top:16px"><div class="panel-head"><h2>Bài viết gần đây</h2><button class="row-action" data-page="articles">Tất cả bài viết →</button></div><div class="article-table-wrap"><table class="data-table"><thead><tr><th>Tiêu đề bài viết</th><th>Chuyên mục</th><th>Trạng thái</th><th>Ngày tạo</th><th></th></tr></thead><tbody>${articleRows()}</tbody></table></div></section>`;
     }
     function articlesPage() {
-      return `<div class="page-title-row"><div><h1>Quản lý bài viết</h1><div class="page-subtitle">Kiểm duyệt nội dung, nguồn tham khảo và trạng thái xuất bản.</div></div>${["owner", "editor"].includes(currentAdmin?.role) ? `<div class="title-actions"><button class="btn btn-small" data-action="new-article">${icons.plus} Tạo bài viết</button></div>` : ""}</div><section class="panel"><div class="panel-head"><div class="article-toolbar"><input class="field search-field" id="article-search" placeholder="Tìm tiêu đề hoặc đường dẫn…">${["Tất cả", "Chờ duyệt", "Đã xuất bản", "Bản nháp"].map(x=>`<button class="row-action filter-btn" data-action="filter" data-filter="${x}">${x}</button>`).join("")}</div><span class="muted">${adminArticles.length} bài trong trang</span></div><div class="article-table-wrap"><table class="data-table"><thead><tr><th>Tiêu đề bài viết</th><th>Chuyên mục</th><th>Trạng thái</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead><tbody id="article-rows">${articleRows()}</tbody></table></div></section>`;
+      return `<div class="page-title-row"><div><h1>Quản lý bài viết</h1><div class="page-subtitle">Kiểm duyệt nội dung, nguồn tham khảo và trạng thái xuất bản.</div></div>${["owner", "editor"].includes(currentAdmin?.role) ? `<div class="title-actions"><button class="btn btn-outline btn-small" data-action="backfill-images">Lấy lại ảnh từ RSS</button><button class="btn btn-small" data-action="new-article">${icons.plus} Tạo bài viết</button></div>` : ""}</div><section class="panel"><div class="panel-head"><div class="article-toolbar"><input class="field search-field" id="article-search" placeholder="Tìm tiêu đề hoặc đường dẫn…">${["Tất cả", "Chờ duyệt", "Đã xuất bản", "Bản nháp"].map(x=>`<button class="row-action filter-btn" data-action="filter" data-filter="${x}">${x}</button>`).join("")}</div><span class="muted">${adminArticles.length} bài trong trang</span></div><div class="article-table-wrap"><table class="data-table"><thead><tr><th>Tiêu đề bài viết</th><th>Chuyên mục</th><th>Trạng thái</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead><tbody id="article-rows">${articleRows()}</tbody></table></div></section>`;
     }
     function agentsPage() {
       const agents = [
@@ -696,6 +696,18 @@
           toast(`Agent đã bắt đầu${actionEl.dataset.agent ? ` · ${actionEl.dataset.agent}` : ""}. Mã chạy: ${run.id.slice(0, 8)}.`);
           adminPage = "agents";
           setTimeout(async () => { try { await refreshAdminData(); if (activeView === "admin") render(); } catch (error) { toast(error.message); } }, 2500);
+        }
+        else if (action === "backfill-images") {
+          if (!window.confirm("Dò lại ảnh từ RSS cho các bài đã đăng chưa có ảnh?")) return;
+          actionEl.disabled = true;
+          try {
+            const result = await api("/api/admin/articles/backfill-images", sendJson("POST", {}));
+            articles = await api("/api/articles");
+            const errorNote = result.errors.length ? ` Có ${result.errors.length} nguồn không tải được.` : "";
+            toast(`Đã cập nhật ảnh cho ${result.updated} bài; đã kiểm tra ${result.checked} bài.${errorNote}`);
+          } finally {
+            actionEl.disabled = false;
+          }
         }
         else if (action === "review") {
           const article = adminArticles.find(item => item.id === actionEl.dataset.id);
