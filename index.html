@@ -49,10 +49,12 @@
     .site-header { position: sticky; z-index: 20; top: 0; border-bottom: 1px solid rgba(32,65,46,.08); background: rgba(251,251,247,.95); backdrop-filter: blur(14px); }
     .header-inner { display: flex; height: 76px; align-items: center; justify-content: space-between; gap: 24px; }
     .brand { display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0; }
+    .brand-copy { display: flex; min-width: 0; flex-direction: column; }
     .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 13px 13px 13px 5px; background: var(--green); color: var(--lime); }
     .brand-mark svg { width: 25px; height: 25px; }
-    .brand-name { color: var(--green); font-family: Arial, sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -.5px; line-height: 1.05; }
+    .brand-name { display: block; color: var(--green); font-family: Arial, sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -.5px; line-height: 1.05; }
     .brand-caption { margin-top: 4px; color: #78847b; font-size: 9px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+    .admin-top-left .brand-caption { display: none; }
     .site-nav { display: flex; align-items: center; gap: 25px; }
     .site-nav a { color: #46534a; font-size: 12px; font-weight: 650; }
     .site-nav a:hover { color: var(--green-2); }
@@ -398,6 +400,13 @@
     .toast,
     .empty-state { font-size: 14px; }
     .site-header .brand-caption { font-size: 11px; }
+    @media (max-width: 680px) {
+      .site-header .brand-caption { font-size: 9px; letter-spacing: .06em; }
+    }
+    @media (max-width: 420px) {
+      .site-header .brand-caption { display: none; }
+      .header-inner { gap: 12px; }
+    }
     .site-nav a { font-size: 14px; }
     .ticker-inner { min-height: 42px; }
     .ticker-label { font-size: 12px; }
@@ -488,13 +497,23 @@
     }
     const sendJson = (method, body, headers = {}) => ({ method, headers, body: JSON.stringify(body) });
     const articleDate = (value) => value ? new Date(value).toLocaleDateString("vi-VN") : "";
-    const brand = (admin) => `<a class="brand" href="#" data-action="${admin ? "home" : "home"}"><span class="brand-mark">${icons.mango}</span><span><span class="brand-name">Xoài Cát Hòa Lộc</span><span class="brand-caption">${admin ? "TRUNG TÂM ĐIỀU HÀNH" : "Chuyện mùa màng miền Tây"}</span></span></a>`;
-    const articleCard = (article, i) => `<article class="article-card" id="${i === 0 ? "ky-thuat" : i === 1 ? "thi-truong" : ""}"><div class="article-image" style="background-image:url('${safe(article.image || "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=900&q=80")}')"><span class="article-tag">${safe(article.category)}</span></div><div class="article-body"><div class="article-meta"><span>${safe(articleDate(article.publishedAt))}</span><span class="dot"></span><span>4 phút đọc</span></div><h3>${safe(article.title)}</h3><p>${safe(article.summary)}</p><a class="read-more" href="/?article=${encodeURIComponent(article.slug)}" data-action="article" data-index="${i}">Đọc bài viết ${icons.arrow}</a></div></article>`;
+    const brand = (admin) => `<a class="brand" href="#" data-action="home"><span class="brand-mark">${icons.mango}</span><span class="brand-copy"><span class="brand-name">Xoài Cát Hòa Lộc</span><span class="brand-caption">${admin ? "TRUNG TÂM ĐIỀU HÀNH" : "Chuyện mùa màng miền Tây"}</span></span></a>`;
+    const articleCard = (article, i) => `<article class="article-card"><div class="article-image" style="background-image:url('${safe(article.image || "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=900&q=80")}')"><span class="article-tag">${safe(article.category)}</span></div><div class="article-body"><div class="article-meta"><span>${safe(articleDate(article.publishedAt))}</span><span class="dot"></span><span>4 phút đọc</span></div><h3>${safe(article.title)}</h3><p>${safe(article.summary)}</p><a class="read-more" href="/?article=${encodeURIComponent(article.slug)}" data-action="article" data-index="${i}">Đọc bài viết ${icons.arrow}</a></div></article>`;
+    const articleGrid = predicate => {
+      const matching = articles
+        .map((article, index) => ({ article, index }))
+        .filter(({ article }) => predicate(article));
+      return matching.length
+        ? matching.map(({ article, index }) => articleCard(article, index)).join("")
+        : `<div class="empty-state">Chưa có bài viết thuộc chuyên mục này.</div>`;
+    };
     function renderHome() {
       return `<header class="site-header"><div class="wrap header-inner">${brand(false)}<nav class="site-nav" id="site-nav"><a href="#tin-moi">Tin mới</a><a href="#gia-nong-san">Giá nông sản</a><a href="#ky-thuat">Kỹ thuật</a><a href="#thi-truong">Thị trường</a><a href="#ve-chung-toi">Về chúng tôi</a></nav><div class="header-actions"><button class="btn btn-outline btn-small" data-action="login">${icons.lock} Quản trị</button><button class="icon-btn menu-toggle" data-action="menu" aria-label="Mở menu">${icons.menu}</button></div></div></header>
       <div class="ticker" id="gia-nong-san"><div class="wrap ticker-inner"><span class="ticker-label">Thị trường hôm nay</span><span class="ticker-item"><strong>Xoài Cát Hòa Lộc</strong><span>Chưa có báo giá xác thực</span></span><span class="ticker-item"><strong>Sầu riêng Ri6</strong><span>Chưa có dữ liệu</span></span><span class="ticker-item"><strong>Thanh long</strong><span>Chưa có dữ liệu</span></span><span class="ticker-note">Chỉ hiển thị giá khi có nguồn đáng tin cậy</span></div></div>
       <main><section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><span class="eyebrow">Từ vườn nhà đến thị trường</span><h1>Câu chuyện của <span class="headline-highlight">mùa vàng</span> <span class="headline-end">miền Tây.</span></h1><p>Tin tức nông sản chọn lọc, giá cả thị trường và kiến thức canh tác hữu ích — dành cho người trồng, người bán và người yêu trái cây Việt.</p><div class="hero-buttons"><a class="btn" href="#tin-moi">Khám phá tin mới ${icons.arrow}</a><a class="btn btn-outline" href="#ky-thuat">Góc nhà vườn</a></div><div class="hero-meta"><span class="avatar-stack"><span>NT</span><span>MH</span><span>AG</span></span><span>Thông tin được tổng hợp và dẫn nguồn minh bạch</span></div></div><div class="hero-image"><span class="image-caption">Đặc sản Đồng bằng sông Cửu Long</span></div></div></section>
-      <section class="section" id="tin-moi"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">Từ vùng trồng đến bàn ăn</span><h2>Tin mới mỗi ngày</h2></div></div><div class="article-grid">${articles.length ? articles.map(articleCard).join("") : `<div class="empty-state">Chưa có bài viết được xuất bản. Nội dung mới sẽ hiển thị tại đây sau khi agent xử lý nguồn tin.</div>`}</div></div></section>
+      <section class="section" id="tin-moi"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">Từ vùng trồng đến bàn ăn</span><h2>Tin mới mỗi ngày</h2></div></div><div class="article-grid">${articles.length ? articleGrid(() => true) : `<div class="empty-state">Chưa có bài viết được xuất bản. Nội dung mới sẽ hiển thị tại đây sau khi agent xử lý nguồn tin.</div>`}</div></div></section>
+      <section class="section" id="ky-thuat"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">Canh tác và sau thu hoạch</span><h2>Kỹ thuật</h2></div></div><div class="article-grid">${articleGrid(article => ["Kỹ thuật", "Kỹ thuật canh tác", "Sau thu hoạch"].includes(article.category))}</div></div></section>
+      <section class="section" id="thi-truong"><div class="wrap"><div class="section-heading"><div><span class="eyebrow">Thị trường và giá nông sản</span><h2>Thị trường</h2></div></div><div class="article-grid">${articleGrid(article => ["Thị trường", "Thị trường xuất khẩu", "Giá nông sản"].includes(article.category))}</div></div></section>
       <section class="wrap editorial-band" id="ve-chung-toi"><div><span class="eyebrow" style="color:#dce98c">Bản tin nhà vườn</span><h2>Chuyện nông sản, gửi bạn mỗi <span style="white-space:nowrap">tuần.</span></h2><p>Nhận tin chọn lọc về giá cả, mùa vụ và thị trường — súc tích, có nguồn tham khảo, không làm phiền hộp thư.</p></div><form class="band-form" id="subscribe-form"><input type="email" placeholder="Địa chỉ email của bạn" required aria-label="Địa chỉ email"><button class="btn" type="submit">Đăng ký nhận tin ${icons.arrow}</button></form></section></main>
       <footer class="site-footer"><div class="wrap footer-inner"><span>© 2026 xoaicathoaloc.vn · Cùng nâng tầm nông sản miền Tây.</span><div class="footer-links"><a href="#ve-chung-toi">Giới thiệu</a><a href="#" data-action="sources-info">Nguồn tin</a><a href="#" data-action="login">Quản trị hệ thống</a></div><span>Minh bạch nguồn · Tôn trọng bản quyền</span></div></footer>`;
     }

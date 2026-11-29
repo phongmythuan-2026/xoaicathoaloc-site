@@ -59,6 +59,8 @@ Never share the password or TOTP secret in chat. Admin invitations are one-time 
 
 Sign in, add public RSS/Atom feeds using HTTPS, then run the agent once to verify the sources and review its output. The automatic publishing mode is enabled by default as requested. Automatic publishing requires at least two distinct RSS items from different configured feeds. Articles that lack those sources, are too short, contain figures not found in the RSS excerpts, or cannot be reliably drafted remain for review. The default six-call daily AI cap is adjustable by the owner from **Tài nguyên Agent**, up to six calls per UTC day; Cloudflare's own Workers AI and account limits still apply.
 
+Choose a category when adding each feed. Published articles appear in **Kỹ thuật** for cultivation and post-harvest categories, or in **Thị trường** for market and agricultural-price categories. **Giá nông sản** in the main menu continues to point to the price ticker; RSS articles categorized as agricultural prices also appear under **Thị trường**. **Tin mới** lists all published articles.
+
 The agent reads RSS titles and excerpts only. It does not copy full source articles or their images. Use R2 uploads only for images you own or have permission to publish. The public price ticker intentionally shows no prices until a verified price source is implemented.
 
 ## Cloudflare Git deployment
