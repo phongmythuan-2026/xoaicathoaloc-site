@@ -64,6 +64,10 @@
     .ticker { border-bottom: 1px solid #e8ebdf; background: #f2f5eb; }
     .ticker-inner { display: flex; min-height: 38px; align-items: center; gap: 22px; overflow: hidden; white-space: nowrap; }
     .ticker-label { color: var(--green); font-size: 10px; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
+    .ticker-track-viewport { min-width: 0; flex: 1; overflow: hidden; mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%); }
+    .ticker-track { display: inline-flex; width: max-content; align-items: center; gap: 22px; animation: market-ticker 38s linear infinite; }
+    .ticker-inner:hover .ticker-track { animation-play-state: paused; }
+    .ticker-group { display: inline-flex; align-items: center; gap: 22px; }
     .ticker-item { display: flex; align-items: center; gap: 8px; color: #57635a; font-size: 11px; }
     .ticker-item strong { color: var(--ink); font-size: 11px; }
     .ticker-up { color: #2a8053; font-weight: 750; }
@@ -318,6 +322,10 @@
     .modal-label textarea { min-height: 75px; padding: 10px; resize: vertical; }
     .toast { position: fixed; z-index: 90; right: 22px; bottom: 22px; max-width: min(380px, calc(100% - 44px)); padding: 12px 16px; border: 1px solid #dce7dc; border-radius: 8px; background: white; color: #385b40; box-shadow: var(--shadow); font-size: 11px; line-height: 1.5; animation: toast-in .2s ease; }
     @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes market-ticker { to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track { animation: none; }
+    }
     .empty-state { padding: 45px 20px; color: #8b958c; text-align: center; font-size: 11px; }
 
     @media (max-width: 900px) {
@@ -588,10 +596,13 @@
     function renderHome() {
       const priceCategory = window.location.hash === "#gia-nong-san";
       const header = `<header class="site-header"><div class="wrap header-inner">${brand(false)}<nav class="site-nav" id="site-nav"><a href="#tin-moi">Tin mới</a><a href="#gia-nong-san">Giá nông sản</a><a href="#ky-thuat">Kỹ thuật</a><a href="#thi-truong">Thị trường</a><a href="#ve-chung-toi">Về chúng tôi</a></nav><div class="header-actions"><button class="btn btn-outline btn-small" data-action="login">${icons.lock} Quản trị</button><button class="icon-btn menu-toggle" data-action="menu" aria-label="Mở menu">${icons.menu}</button></div></div></header>`;
-      const tickerItems = marketPrices.slice(0, 4).map(item =>
+      const tickerItems = marketPrices.slice(0, 12).map(item =>
         `<span class="ticker-item"><strong>${safe(item.name)}</strong><span>${safe(item.price)}${item.change ? ` · ${safe(item.change)}` : ""}</span></span>`
       ).join("");
-      const ticker = `<div class="ticker" id="price-ticker"><div class="wrap ticker-inner"><span class="ticker-label">Thị trường hôm nay</span>${tickerItems || `<span class="ticker-note">Chưa có dữ liệu giá xác thực</span>`}<span class="ticker-note">Nguồn: ${safe(marketPrices[0]?.source_name || "Chưa cập nhật")}</span></div></div>`;
+      const tickerContent = tickerItems
+        ? `<span class="ticker-track-viewport"><span class="ticker-track"><span class="ticker-group">${tickerItems}</span><span class="ticker-group" aria-hidden="true">${tickerItems}</span></span></span>`
+        : `<span class="ticker-note">Chưa có dữ liệu giá xác thực</span>`;
+      const ticker = `<div class="ticker" id="price-ticker"><div class="wrap ticker-inner"><span class="ticker-label">Thị trường hôm nay</span>${tickerContent}<span class="ticker-note">Nguồn: ${safe(marketPrices[0]?.source_name || "Chưa cập nhật")}</span></div></div>`;
       const priceTable = marketPrices.length
         ? `<section class="market-price-panel"><div class="market-price-head"><strong>Giá tham chiếu hôm nay</strong><a href="${safe(marketPrices[0].source_url)}" target="_blank" rel="noopener noreferrer">Nguồn: ${safe(marketPrices[0].source_name)} ↗</a></div><div class="market-price-table-wrap"><table class="market-price-table"><thead><tr><th>Nông sản</th><th>Giá tham khảo</th><th>Thay đổi</th></tr></thead><tbody>${marketPrices.map(item => {
           const changeNumber = Number(String(item.change || "0").replace(/[^\d.-]/g, ""));
